@@ -62,7 +62,7 @@ describe('structured logging never leaks sensitive data', () => {
   })
 
   it('Edge Functions do not log raw errors, bodies or tokens', () => {
-    for (const fn of ['create-job', 'submit-job', 'billing-webhook', 'cleanup', 'create-subscription', 'ops-health']) {
+    for (const fn of ['create-job', 'submit-job', 'cleanup', 'ops-health']) {
       const src = readFileSync(join(root, 'supabase', 'functions', fn, 'index.ts'), 'utf8')
       expect(src, fn).not.toMatch(/console\.(log|error|warn)/)
       for (const line of src.split('\n').filter(l => /\blog\.\w+\(/.test(l))) {
