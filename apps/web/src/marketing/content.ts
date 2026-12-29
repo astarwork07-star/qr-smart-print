@@ -120,7 +120,7 @@ const en = {
       name: 'CSC centres',
       short: 'Forms, certificates and ID documents every day.',
       title: `${brand.name} for Common Service Centres`,
-      intro: 'CSC operators print government forms, certificates and identity documents all day. PrintMonk keeps those documents off personal phones and deletes them after printing.',
+      intro: 'CSC operators print government forms, certificates and identity documents all day. Documents are held in private cloud storage and removed according to the selected retention period.',
       pains: [
         'Sensitive documents like Aadhaar or PAN stay on your phone and PC',
         'Customers forward files through several apps before they reach you',
@@ -138,7 +138,7 @@ const en = {
       name: 'Cyber cafés',
       short: 'Walk-in printing without logging in to customer accounts.',
       title: `${brand.name} for cyber cafés`,
-      intro: 'Customers often log in to their email or Drive on your PC just to print one file. With PrintMonk they send it from their own phone, and your PCs stay clean.',
+      intro: 'Customers upload documents from their own phones, so they do not need to sign in to personal accounts on a shared shop computer.',
       pains: [
         'Customers sign in to personal accounts on shared PCs',
         'Pen drives bring viruses and get forgotten',
@@ -156,7 +156,7 @@ const en = {
       name: 'Stationery shops',
       short: 'Add printing to the counter without extra staff.',
       title: `${brand.name} for stationery shops`,
-      intro: 'A printer next to the billing counter is easy money, but only if it doesn\'t slow down the shop. PrintMonk lets customers prepare the whole job themselves before they reach you.',
+      intro: 'A printer next to the billing counter is easy money, but only if it doesn\'t slow down the shop. Customers choose supported print options before submitting their order.',
       pains: [
         'Printing interrupts billing and other customers',
         'Explaining options takes longer than printing',
@@ -182,15 +182,15 @@ const en = {
   },
   pricing: {
     eyebrow: 'Pricing',
-    title: 'Simple pricing, no commission',
+    title: 'Subscription pricing is not available yet',
     plans: [
       { name: 'Free', price: '₹0', features: [`${PLAN_LIMITS.free} print jobs a month`, 'All printing options', 'Private, auto-deleted files', 'Hindi and English customer page', 'Per-page prices shown to customers'] },
       { name: 'Pro', price: monthly, period: '/ month', note: `or ${yearly} / year (save 37%)`, featured: true, features: [`${proLimit} jobs a month (fair use)`, 'Everything in Free', 'UPI "Pay now" for customers, 0% commission', 'Priority support'] },
       { name: 'Self-hosted', price: 'Free', note: 'MIT licence', features: ['Run on your own servers', 'No plan limits', 'For chains, institutions and developers'] },
     ] as Plan[],
-    payNote: 'Online Pro payments are being activated. Until then, email us to upgrade.',
-    footnote: 'Prices in Indian rupees. Cancel any time. Customers always pay you directly; we never take a cut of your prints.',
-    selfHostLink: 'Self-hosting guide',
+    payNote: 'Subscription plans and payment collection are deferred until the core product is stable.',
+    footnote: 'No subscription or payment collection is offered in this release. Plan details will be published after the core service is validated.',
+    selfHostLink: 'Deployment guide guide',
     compare: 'Compare plans',
     tableFeature: 'Feature',
     compareRows: [
@@ -209,12 +209,12 @@ const en = {
     title: 'Questions shop owners ask',
     items: [
       ['Do customers need to install an app?', 'No. They scan your QR code and upload from their phone\'s browser.'],
-      ['Do you take a commission on prints?', 'Never. Customers pay you directly by UPI or cash. You only pay for Pro if you choose it.'],
-      ['Which printers work?', `Any printer installed on your Windows PC. ${brand.deskName} includes the software it needs for silent printing.`],
-      ['Is my customers\' data safe?', 'Documents are private, only your shop can open them, and they are deleted after printing or within about 24 hours. The code is public for anyone to audit.'],
+      ['Do you take a commission on prints?', 'No. Customer payment collection and subscription billing are not part of the first release.'],
+      ['Which printers work?', `Use the printer already connected to your shop computer. Printing is started manually from your usual PDF or image viewer.`],
+      ['Is my customers\' data safe?', 'Documents are private to the receiving shop and are removed according to the selected retention period. The code is public for review.'],
       ['Does it work without internet?', 'Not yet: both the customer\'s phone and your PC need an internet connection.'],
-      ['What happens at the free limit?', `On the free plan, new uploads pause after ${PLAN_LIMITS.free} jobs in a month, until the next month or until you upgrade.`],
-      [`Is ${brand.name} the same as ${brand.formerName}?`, `Yes. ${brand.formerName} is now called ${brand.name}. Your shop, QR posters, settings and plan keep working.`],
+      ['When will subscriptions be available?', `Subscription plans are deferred. The current development release does not advertise a paid plan or billing workflow.`],
+      [`Is QR SMART PRINT a desktop app?`, `No. QR SMART PRINT is a cloud web app. Shopkeepers use a browser dashboard and print manually with their existing printer.`],
     ] as [string, string][],
   },
   cta: {
@@ -230,7 +230,7 @@ const en = {
     legal: 'Legal',
     github: 'GitHub',
     releases: 'Release notes',
-    selfHost: 'Self-hosting',
+    selfHost: 'Deployment guide',
     terms: 'Terms',
     privacy: 'Privacy',
     refunds: 'Refunds',
@@ -313,7 +313,7 @@ const en = {
     },
     security: {
       title: 'Security and privacy',
-      lead: 'How PrintMonk protects customers\' documents today. Every point below describes the released system.',
+      lead: 'How QR SMART PRINT protects customers\' documents today. Every point below describes the released system.',
       sections: [
         { title: 'Documents', points: ['Documents are stored in a private bucket. Customer uploads accept PDF, JPG and PNG source files, up to three files of 15 MB each.', 'Only the shop the document was sent to can download it, through short-lived links.', 'Each order uses a 10, 30 or 60-minute retention setting; expired documents are cleaned up automatically.', 'Order metadata is subject to the platform's separate retention and cleanup rules.'] },
         { title: 'Access control', points: ['Customers have no direct access to the database at all.', 'A job\'s status page needs a secret code that only the customer\'s phone has; it never leaves the browser in requests.', 'Shop owners see only their own shop and jobs, and cannot change their own plan.'] },
@@ -322,7 +322,7 @@ const en = {
         { title: 'Browser dashboard', points: ['Shopkeepers sign in to a browser dashboard; customer documents remain in private cloud storage.', 'Shopkeepers download documents and control printing manually with their existing printer software.'] },
         { title: 'Open source', points: ['All code is public under the MIT licence, including the database rules.', 'Found a security issue? Email us instead of posting it publicly.'] },
       ],
-      limitsTitle: 'What PrintMonk does not do',
+      limitsTitle: 'What the service does not do',
       limits: 'Documents are not end-to-end encrypted: the shop prints the readable file, and our cloud storage holds it until it is deleted as described above.',
     },
     docs: {
@@ -333,8 +333,8 @@ const en = {
       cards: [
         { icon: 'book', title: 'Product guide', text: 'Installing, daily use, plans, UPI payments and the customer flow.', path: 'docs/02-product-guide.md' },
         { icon: 'shield', title: 'Architecture and security', text: 'System design, the life of a print job and the security model.', path: 'docs/03-architecture-and-security.md' },
-        { icon: 'monitor', title: 'Self-hosting', text: 'Run PrintMonk on your own Supabase and Vercel accounts.', path: 'docs/deploy-vercel.md' },
-        { icon: 'users', title: 'Problem and market', text: 'Why WhatsApp printing is broken and who PrintMonk is for.', path: 'docs/01-problem-and-market.md' },
+        { icon: 'monitor', title: 'Deployment guide', text: 'Self-host the cloud service using your own Supabase account.', path: 'docs/deploy-vercel.md' },
+        { icon: 'users', title: 'Problem and market', text: 'Why QR-based document intake helps busy print counters.', path: 'docs/01-problem-and-market.md' },
       ] as (Item & { path: string })[],
       all: 'Browse all documentation on GitHub',
     },
@@ -344,7 +344,7 @@ const en = {
     home: { title: `${brand.name}: ${brand.tagline}`, description: 'Your customers scan a QR code and upload from their phone. You print from your PC with one click. Free print counter software for xerox shops, CSC centres and cyber cafés.' },
     features: { title: `Features · ${brand.name}`, description: 'Shop-specific QR uploads, browser order queue, private document storage, retention controls and Hindi/English customer page.' },
     'how-it-works': { title: `How it works · ${brand.name}`, description: 'Install the desktop app, put up your QR code, and customers send documents from their phone. Three steps from upload to print.' },
-    pricing: { title: `Pricing · ${brand.name}`, description: `Free for ${PLAN_LIMITS.free} jobs a month. Pro ${monthly}/month with UPI payments and 0% commission. Self-hosting free.` },
+    pricing: { title: `Pricing · ${brand.name}`, description: `Cloud-based shop order management with customer QR uploads, private document storage and a browser dashboard.` },
     download: { title: `Download ${brand.deskName} for Windows`, description: 'Cloud-based print-shop order management for shopkeepers and their customers.' },
     security: { title: `Security and privacy · ${brand.name}`, description: 'Private storage, automatic deletion, server-side checks and open-source code. How ${brand.name} protects customer documents.' },
     docs: { title: `Docs · ${brand.name}`, description: 'Product guide, architecture, security model and self-hosting documentation.' },
@@ -352,7 +352,7 @@ const en = {
   } as Record<MarketingPage | 'home' | 'notFound', { title: string; description: string }>,
   useCaseCta: 'Get started free',
   useCasePains: 'The problem today',
-  useCaseHelps: 'How PrintMonk helps',
+  useCaseHelps: 'How QR SMART PRINT helps',
 }
 
 export type SiteContent = typeof en
@@ -507,17 +507,17 @@ const hi: SiteContent = {
     items: [
       ['क्या ग्राहकों को ऐप इंस्टॉल करना होगा?', 'नहीं। वे आपका QR कोड स्कैन करके फ़ोन के ब्राउज़र से अपलोड करते हैं।'],
       ['क्या आप प्रिंट पर कमीशन लेते हैं?', 'कभी नहीं। ग्राहक सीधे आपको UPI या नकद देते हैं। आप सिर्फ़ Pro चुनने पर भुगतान करते हैं।'],
-      ['कौन-से प्रिंटर चलते हैं?', `आपके Windows PC पर इंस्टॉल कोई भी प्रिंटर। ${brand.deskName} में मैन्युअल प्रिंटिंग का सॉफ़्टवेयर शामिल है।`],
+      ['मैं अपने प्रिंटर से कैसे प्रिंट करूँ?', `अपने शॉप कंप्यूटर से जुड़े मौजूदा प्रिंटर का इस्तेमाल करें। डॉक्यूमेंट डाउनलोड करके अपने सामान्य PDF या इमेज व्यूअर से मैन्युअल प्रिंट करें।`],
       ['क्या ग्राहकों का डेटा सुरक्षित है?', 'डॉक्यूमेंट निजी हैं, सिर्फ़ आपकी दुकान खोल सकती है, और प्रिंट के बाद या लगभग 24 घंटे में मिट जाते हैं। कोड सबके लिए सार्वजनिक है।'],
       ['क्या यह बिना इंटरनेट चलता है?', 'अभी नहीं: ग्राहक के फ़ोन और आपके PC, दोनों पर इंटरनेट चाहिए।'],
       ['मुफ़्त सीमा पूरी होने पर क्या होता है?', `Free प्लान में महीने में ${PLAN_LIMITS.free} जॉब के बाद नए अपलोड अगले महीने या अपग्रेड तक रुक जाते हैं।`],
-      [`क्या ${brand.name} और ${brand.formerName} एक ही हैं?`, `हाँ। ${brand.formerName} का नया नाम ${brand.name} है। आपकी दुकान, QR पोस्टर, सेटिंग और प्लान वैसे ही चलते रहेंगे।`],
+      [`क्या क्या QR SMART PRINT डेस्कटॉप ऐप है?`, `नहीं। QR SMART PRINT एक क्लाउड वेब ऐप है। दुकानदार ब्राउज़र डैशबोर्ड इस्तेमाल करते हैं और प्रिंटिंग अपने मौजूदा प्रिंटर से मैन्युअल करते हैं।`],
     ],
   },
   cta: {
     title: 'आज ही अपने काउंटर पर QR कोड लगाएँ',
     text: `शुरुआत मुफ़्त। अपना शॉप डैशबोर्ड बनाएँ, दुकान बनाएँ और कुछ ही मिनट में पोस्टर प्रिंट करें।`,
-    primary: 'Windows के लिए डाउनलोड करें',
+    primary: 'शॉप डैशबोर्ड खोलें',
     secondary: 'डॉक्स पढ़ें',
   },
   footer: {
@@ -527,7 +527,7 @@ const hi: SiteContent = {
     legal: 'कानूनी',
     github: 'GitHub',
     releases: 'रिलीज़ नोट्स',
-    selfHost: 'खुद होस्ट करें',
+    selfHost: 'डिप्लॉयमेंट गाइड',
     terms: 'शर्तें',
     privacy: 'निजता',
     refunds: 'रिफ़ंड',
@@ -559,7 +559,7 @@ const hi: SiteContent = {
     download: {
       title: `शॉप डैशबोर्ड खोलें`,
       lead: 'Windows 10 और 11 के लिए मुफ़्त। मैन्युअल प्रिंटिंग के लिए सब कुछ शामिल।',
-      button: 'Windows के लिए डाउनलोड करें',
+      button: 'शॉप डैशबोर्ड खोलें',
       reqTitle: 'ज़रूरतें',
       req: ['Windows 10 या 11 (64-बिट)', 'Windows में इंस्टॉल प्रिंटर', 'इंटरनेट कनेक्शन', 'लगभग 17 MB जगह; एडमिन अनुमति नहीं चाहिए'],
       stepsTitle: 'चार कदम में इंस्टॉल',
@@ -577,7 +577,7 @@ const hi: SiteContent = {
       lead: '${brand.name} मौजूदा क्लाउड सेवा में ग्राहक डॉक्यूमेंट को कैसे संभालता है।',
       sections: [
         { title: 'डॉक्यूमेंट', points: ['डॉक्यूमेंट निजी बकेट में रखे जाते हैं। ग्राहक एक ऑर्डर में PDF, JPG और PNG की अधिकतम 3 फ़ाइलें, हर एक 15 MB तक अपलोड कर सकते हैं।', 'सिर्फ़ वही दुकान कम समय के लिंक से डाउनलोड कर सकती है जिसे भेजा गया।', 'हर ऑर्डर में 10, 30 या 60 मिनट की retention सेटिंग होती है; अवधि पूरी होने पर डॉक्यूमेंट अपने आप हटाए जाते हैं।', 'ऑर्डर की जानकारी प्लेटफ़ॉर्म के अलग डेटा-retention और cleanup नियमों के अनुसार रखी जाती है।'] },
-        { title: 'पहुँच नियंत्रण', points: ['ग्राहकों की डेटाबेस तक कोई सीधी पहुँच नहीं है।', 'जॉब की स्थिति के लिए एक गुप्त कोड चाहिए जो सिर्फ़ ग्राहक के फ़ोन में है; यह कभी अनुरोधों में ब्राउज़र से बाहर नहीं जाता।', 'दुकानदार सिर्फ़ अपनी दुकान और जॉब देखते हैं, और अपना प्लान खुद नहीं बदल सकते।'] },
+        { title: 'पहुँच नियंत्रण', points: ['ग्राहकों की डेटाबेस तक कोई सीधी पहुँच नहीं है।', 'जॉब की स्थिति के लिए एक गुप्त कोड चाहिए जो सिर्फ़ ग्राहक के फ़ोन में है; यह कभी अनुरोधों में ब्राउज़र से बाहर नहीं जाता।', 'दुकानदार सिर्फ़ अपनी दुकान और उसके ऑर्डर देख सकते हैं।'] },
         { title: 'जाँच और सीमाएँ', points: ['हर अपलोड सर्वर पर जाँचा जाता है: असली PDF, पेज गिनती, आकार, प्रिंट विकल्प।', 'प्रति नेटवर्क और प्रति दुकान दर सीमा, और मासिक प्लान सीमा, सर्वर पर लागू।', 'सारा ट्रैफ़िक HTTPS से जाता है।'] },
         { title: 'भुगतान', points: ['पहले रिलीज़ में ग्राहक भुगतान संग्रह की सुविधा शामिल नहीं है।', 'मुख्य ऑर्डर प्रक्रिया स्थिर होने के बाद सब्सक्रिप्शन बिलिंग जोड़ी जाएगी।'] },
         { title: 'ब्राउज़र डैशबोर्ड', points: ['दुकानदार ब्राउज़र डैशबोर्ड में लॉगिन करते हैं; ग्राहक डॉक्यूमेंट निजी क्लाउड स्टोरेज में रहते हैं।', 'दुकानदार डॉक्यूमेंट डाउनलोड करते हैं और अपने मौजूदा प्रिंटर सॉफ़्टवेयर से मैन्युअल प्रिंट करते हैं।'] },
@@ -594,8 +594,8 @@ const hi: SiteContent = {
       cards: [
         { icon: 'book', title: 'प्रोडक्ट गाइड', text: 'इंस्टॉल, रोज़ का उपयोग, प्लान, UPI भुगतान और ग्राहक का तरीका।', path: 'docs/02-product-guide.md' },
         { icon: 'shield', title: 'आर्किटेक्चर और सुरक्षा', text: 'सिस्टम डिज़ाइन, प्रिंट जॉब का सफ़र और सुरक्षा मॉडल।', path: 'docs/03-architecture-and-security.md' },
-        { icon: 'monitor', title: 'खुद होस्ट करें', text: 'अपने Supabase और Vercel अकाउंट पर PrintMonk चलाएँ।', path: 'docs/deploy-vercel.md' },
-        { icon: 'users', title: 'समस्या और बाज़ार', text: 'WhatsApp प्रिंटिंग क्यों टूटी हुई है और PrintMonk किसके लिए है।', path: 'docs/01-problem-and-market.md' },
+        { icon: 'monitor', title: 'डिप्लॉयमेंट गाइड', text: 'अपने Supabase अकाउंट पर क्लाउड सेवा चलाने की जानकारी।', path: 'docs/deploy-vercel.md' },
+        { icon: 'users', title: 'समस्या और बाज़ार', text: 'QR से डॉक्यूमेंट लेने का तरीका व्यस्त प्रिंट काउंटर की कैसे मदद करता है।', path: 'docs/01-problem-and-market.md' },
       ],
       all: 'GitHub पर सारे डॉक्स देखें',
     },
@@ -603,9 +603,9 @@ const hi: SiteContent = {
   },
   meta: {
     home: { title: `${brand.name}: ${brand.taglineHi}`, description: 'ग्राहक दुकान का QR कोड स्कैन करके फ़ोन से डॉक्यूमेंट अपलोड करते हैं। दुकानदार ब्राउज़र डैशबोर्ड में ऑर्डर संभालते हैं।' },
-    features: { title: `फ़ीचर · ${brand.name}`, description: 'तुरंत प्रिंट कतार, मैन्युअल प्रिंटिंग, निजी और अपने आप मिटने वाली फ़ाइलें, UPI भुगतान और हिंदी/अंग्रेज़ी ग्राहक पेज।' },
+    features: { title: `फ़ीचर · ${brand.name}`, description: 'दुकान-विशिष्ट QR अपलोड, ब्राउज़र ऑर्डर कतार, निजी डॉक्यूमेंट स्टोरेज, retention नियंत्रण और हिंदी/अंग्रेज़ी ग्राहक पेज।' },
     'how-it-works': { title: `कैसे काम करता है · ${brand.name}`, description: 'ब्राउज़र डैशबोर्ड इंस्टॉल करें, QR कोड लगाएँ, और ग्राहक फ़ोन से डॉक्यूमेंट भेजें। अपलोड से प्रिंट तक तीन कदम।' },
-    pricing: { title: `कीमत · ${brand.name}`, description: `महीने में ${PLAN_LIMITS.free} जॉब मुफ़्त। Pro ${monthly}/महीना, UPI भुगतान और 0% कमीशन। खुद होस्ट करना मुफ़्त।` },
+    pricing: { title: `कीमत · ${brand.name}`, description: `क्लाउड आधारित शॉप ऑर्डर मैनेजमेंट, ग्राहक QR अपलोड, निजी डॉक्यूमेंट स्टोरेज और ब्राउज़र डैशबोर्ड।` },
     download: { title: `Windows के लिए शॉप डैशबोर्ड खोलें`, description: 'प्रिंट दुकानों के लिए मुफ़्त Windows 10/11 ऐप। लगभग 17 MB, एडमिन अनुमति नहीं, मैन्युअल प्रिंटिंग शामिल।' },
     security: { title: `सुरक्षा और निजता · ${brand.name}`, description: 'निजी स्टोरेज, अपने आप मिटना, सर्वर पर जाँच और ओपन-सोर्स कोड।' },
     docs: { title: `डॉक्स · ${brand.name}`, description: 'प्रोडक्ट गाइड, आर्किटेक्चर, सुरक्षा मॉडल और खुद होस्ट करने के डॉक्स।' },
