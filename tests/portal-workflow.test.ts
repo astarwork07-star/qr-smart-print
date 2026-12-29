@@ -32,7 +32,7 @@ function mockBackend(opts: { createError?: string; uploadError?: boolean; submit
     calls.push(`invoke:${name}`)
     if (name === 'create-job') {
       if (opts.createError) {
-        return { data: null, error: { context: new Response(JSON.stringify({ error: opts.createError }), { status: 402 }) } } as never
+        return { data: null, error: { context: new Response(JSON.stringify({ error: opts.createError }), { status: 409 }) } } as never
       }
       expect(args?.body).toMatchObject({ shopId: 'aman-singh', customerName: 'Asha', fileName: 'notes.pdf', sizeBytes: pdf.byteLength, options: { copies: 2 }, retentionMinutes: 30 })
       return { data: { jobId: 'job-1', statusToken: 'tok-1', queueToken: '001', expiresInMinutes: 30, uploadPath: 'aman-singh/job-1.pdf', uploadToken: 'up-1' }, error: null } as never
@@ -76,9 +76,9 @@ describe('submitPrintJob (create → upload → submit)', () => {
     expect(steps).toEqual(['create', 'upload', 'verify'])
   })
 
-  it('shows the server message when the shop cannot take the job (e.g. quota)', async () => {
-    const { calls } = mockBackend({ createError: 'This shop has used all free uploads for this month.' })
-    await expect(submitPrintJob(input, () => {})).rejects.toThrow('used all free uploads')
+  it('shows the server message when the shop is not accepting orders', async () => {
+    const { calls } = mockBackend({ createError: 'This shop is not accepting jobs right now.' })
+    await expect(submitPrintJob(input, () => {})).rejects.toThrow('not accepting jobs')
     expect(calls).toEqual(['invoke:create-job'])
   })
 
