@@ -2,6 +2,14 @@
 
 A cloud-only, multi-shop SaaS platform for print shops, photocopy shops, cyber cafés, CSC centres and stationery shops.
 
+## Current implementation status (29 Dec 2026)
+
+- Shopkeeper queue actions, filters, sorting and optional sound alerts are implemented.
+- Each shop dashboard now shows its public upload URL, QR preview, copy-link action and printable A4 poster.
+- A restricted platform administration route and server-side allow-list are implemented. The first administrator still requires explicit allow-list bootstrap; see [Platform admin setup](PLATFORM-ADMIN-SETUP.md).
+- Shop suspension blocks new customer orders without deleting shop data or changing the owner's accepting-orders preference.
+- QR PNG generation currently uses the free QR Server image endpoint and sends it only the public shop URL.
+
 **Product direction:** customers scan a shop-specific QR code, upload documents and select print options. Shopkeepers manage the live queue in a browser dashboard, download documents and print manually using their existing printers.
 
 ## Confirmed product decisions
@@ -45,7 +53,7 @@ A cloud-only, multi-shop SaaS platform for print shops, photocopy shops, cyber c
 - Shop profile creation, unique shop ID and QR route.
 - Each shop can access only its own orders and files.
 - Monthly usage tracking and plan limits.
-- Platform owner admin panel: list/search shops, activate/suspend accounts, inspect usage and manage plans.
+- Platform owner admin panel: list shops, suspend/reactivate accounts and inspect order counts; search, richer usage analytics and plan management remain future work.
 - Subscription payments are deferred until the core product is stable.
 
 ## Security and privacy requirements
