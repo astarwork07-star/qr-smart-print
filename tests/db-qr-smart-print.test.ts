@@ -36,7 +36,8 @@ describe('shop queue token allocation', () => {
   it('stops at 999 instead of reusing a token on the same shop/day', async () => {
     const day = (await db.admin<{ day: string }>(`select (now() at time zone 'Asia/Kolkata')::date::text day`))[0].day
     await db.admin(
-      `insert into public.daily_counters (shop_id, queue_day, last_value) values ('token-shop-a', $1::date, 999)`,
+      `insert into public.daily_counters (shop_id, queue_day, last_value) values ('token-shop-a', $1::date, 999)
+       on conflict (shop_id, queue_day) do update set last_value = 999`,
       [day],
     )
     expect((await db.tryAs(SERVICE, `select * from public.allocate_shop_queue_token('token-shop-a')`)).error).toMatch(/daily queue token limit reached/)
