@@ -80,15 +80,18 @@ describe('document retention', () => {
 
   it('enforces unique queue tokens within a shop and business day', async () => {
     const day = (await db.admin<{ day: string }>(`select (now() at time zone 'Asia/Kolkata')::date::text day`))[0].day
-    const ids = ['20000000-0000-4000-8000-000000000101', '20000000-0000-4000-8000-000000000102']
-    for (const id of ids) {
-      await db.as(SERVICE,
-        `insert into public.print_jobs (id, shop_id, customer_name, file_name, storage_path, status, status_token_hash, queue_day, queue_token)
-         values ($1::uuid, 'token-shop-a', 'Customer', 'doc.pdf', 'token-shop-a/' || $1 || '.pdf', 'uploading', 'hash', $2::date, '042')`,
-        [id, day],
-      ).then(() => undefined).catch(() => undefined)
-    }
-    const rows = await db.admin(`select id from public.print_jobs where shop_id = 'token-shop-a' and queue_day = $1::date and queue_token = '042'`, [day])
-    expect(rows).toHaveLength(1)
+    const idA = '20000000-0000-4000-8000-000000000101'
+    const idB = '20000000-0000-4000-8000-000000000102'
+    await db.as(SERVICE,
+      `insert into public.print_jobs (id, shop_id, customer_name, file_name, storage_path, status, status_token_hash, queue_day, queue_token)
+       values ($1::uuid, 'token-shop-a', 'Customer', 'doc.pdf', 'token-shop-a/' || $1 || '.pdf', 'uploading', 'hash', $2::date, '042')`,
+      [idA, day],
+    )
+    const duplicate = await db.tryAs(SERVICE,
+      `insert into public.print_jobs (id, shop_id, customer_name, file_name, storage_path, status, status_token_hash, queue_day, queue_token)
+       values ($1::uuid, 'token-shop-a', 'Customer', 'doc.pdf', 'token-shop-a/' || $1 || '.pdf', 'uploading', 'hash', $2::date, '042')`,
+      [idB, day],
+    )
+    expect(duplicate.error).toMatch(/duplicate key|unique constraint/i)
   })
 })
