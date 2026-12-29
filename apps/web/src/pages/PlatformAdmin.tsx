@@ -80,6 +80,41 @@ export default function PlatformAdmin() {
     setBusyShop('')
   }
 
+  async function deleteShop(shop: AdminShop) {
+    if (!shop.suspended_at) {
+      setError('Suspend the shop before permanently deleting it.')
+      return
+    }
+    const typedShopId = window.prompt(
+      'PERMANENT DELETION\n\nThis removes the shop, its orders, statistics and uploaded documents. The shop owner login account will remain.\n\nType this exact shop ID to continue: ' + shop.id,
+    )
+    if (typedShopId !== shop.id) {
+      if (typedShopId !== null) setError('Shop ID did not match. Nothing was deleted.')
+      return
+    }
+    if (!window.confirm('Last confirmation: permanently delete ' + shop.name + ' (' + shop.id + ')? This cannot be undone.')) return
+
+    setBusyShop(shop.id)
+    setError('')
+    setMessage('')
+    const { data, error: invokeError } = await ownerClient.functions.invoke<{
+      shop?: { id: string; name: string }
+      storage_objects_removed?: number
+    }>('platform-admin', {
+      body: { action: 'delete_shop', shopId: shop.id, confirmShopId: typedShopId },
+    })
+    if (invokeError) {
+      setError(errorMessage(invokeError))
+    } else {
+      setMessage(
+        (data?.shop?.name ?? shop.name) + ' was permanently deleted. ' +
+        (data?.storage_objects_removed ?? 0) + ' stored document(s) removed. The owner login account was preserved.',
+      )
+      await loadShops()
+    }
+    setBusyShop('')
+  }
+
   async function signOut() {
     await ownerClient.auth.signOut()
     setSession(null)
@@ -130,13 +165,20 @@ export default function PlatformAdmin() {
               <div className="owner-order-meta"><span>Orders: {shop.order_count}</span><span>Created: {dateLabel(shop.created_at)}</span><span>Last active: {dateLabel(shop.last_seen_at)}</span></div>
               {shop.suspension_reason && <p className="owner-admin-reason">Reason: {shop.suspension_reason}</p>}
               <div className="owner-order-actions">
-                {shop.suspended_at ? <button className="owner-primary small" disabled={busyShop === shop.id} onClick={() => void setSuspended(shop, false)}>Reactivate shop</button> : <button className="owner-danger small" disabled={busyShop === shop.id} onClick={() => void setSuspended(shop, true)}>Suspend shop</button>}
+                {shop.suspended_at ? (
+                  <>
+                    <button className="owner-primary small" disabled={busyShop === shop.id} onClick={() => void setSuspended(shop, false)}>Reactivate shop</button>
+                    <button className="owner-danger small" disabled={busyShop === shop.id} onClick={() => void deleteShop(shop)}>
+                      {busyShop === shop.id ? 'Deleting…' : 'Permanently delete shop'}
+                    </button>
+                  </>
+                ) : <button className="owner-danger small" disabled={busyShop === shop.id} onClick={() => void setSuspended(shop, true)}>Suspend shop</button>}
               </div>
             </article>
           ))}
         </div>
       )}
-      <p className="owner-footnote">Suspension blocks new customer orders but preserves the shop owner's account, settings and existing order records.</p>
+      <p className="owner-footnote">Suspension blocks new customer orders and preserves shop data. Permanent deletion is available only for suspended shops, requires typing the exact shop ID, removes shop records and uploaded documents, and preserves the owner's login account.</p>
     </section>
   )
 }
