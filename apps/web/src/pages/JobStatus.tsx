@@ -9,6 +9,12 @@ export default function JobStatusPage({ jobId, token, t }: { jobId: string; toke
   const [job, setJob] = useState<PublicJob | null | undefined>(undefined)
   const [claiming, setClaiming] = useState(false)
   const [claimError, setClaimError] = useState<string | null>(null)
+  const [now, setNow] = useState(Date.now())
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [])
 
   useEffect(() => {
     if (!token) {
@@ -80,6 +86,11 @@ export default function JobStatusPage({ jobId, token, t }: { jobId: string; toke
   }
 
   const pay = paymentUi(job, price !== null, payLink !== null)
+  const expiry = job.expires_at ? new Date(job.expires_at).getTime() : null
+  const remainingMs = expiry === null ? null : Math.max(0, expiry - now)
+  const remainingText = remainingMs === null
+    ? null
+    : `${Math.floor(remainingMs / 60000)}:${String(Math.floor((remainingMs % 60000) / 1000)).padStart(2, '0')}`
 
   const tone =
     job.status === 'printed' ? 'ok' : job.status === 'rejected' || job.status === 'expired' ? 'error' : 'info'
@@ -91,6 +102,18 @@ export default function JobStatusPage({ jobId, token, t }: { jobId: string; toke
         <div className="status-label">{t(`status_${job.status}` as TKey)}</div>
         {job.reject_reason && <div className="small">{job.reject_reason}</div>}
       </div>
+
+      {job.queue_token && (
+        <div className="card queue-card" aria-live="polite">
+          <div className="muted small">{t('queueNumber')}</div>
+          <div className="queue-number">{job.queue_token}</div>
+          {remainingText !== null && job.status !== 'printed' && job.status !== 'rejected' && (
+            <div className="muted small">
+              {remainingMs === 0 ? t('fileExpired') : `${t('fileExpiresIn')} ${remainingText}`}
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="card">
         <dl className="details">
