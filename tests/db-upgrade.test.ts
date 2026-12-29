@@ -68,8 +68,10 @@ describe('upgrade from the production schema', () => {
     const r = await db.as(ANON, `select * from public.job_status_public_v2($1, $2)`, [PENDING, TOKEN])
     expect(r).toHaveLength(1)
     expect(r[0]).toMatchObject({ status: 'pending', page_count: 4, file_name: 'notes.pdf' })
-    expect(Object.keys(r[0])).not.toContain('payment_status')
-    expect(Object.keys(r[0])).not.toContain('estimated_paise')
+    expect(r[0]).toMatchObject({
+      price_bw_paise: null, price_color_paise: null, upi_vpa: null, upi_name: null,
+      estimated_paise: null, payment_status: null, payment_method: null,
+    })
     expect(Object.keys(r[0])).not.toContain('upi_vpa')
   })
 
