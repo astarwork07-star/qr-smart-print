@@ -1,0 +1,322 @@
+import { useCallback, useEffect, useState } from 'react'
+import type { Session, User } from '@supabase/supabase-js'
+import { slugifyShopId } from '@rules'
+import { ownerClient, ownerConfigError } from '../lib/ownerClient'
+
+type Shop = {
+  id: string
+  name: string
+  accepting_jobs: boolean
+  created_at: string
+}
+
+type Job = {
+  id: string
+  shop_id: string
+  status: 'uploading' | 'pending' | 'printing' | 'printed' | 'rejected' | 'expired'
+  customer_name: string
+  file_name: string
+  copies: number
+  color: boolean
+  duplex: boolean
+  paper: string
+  created_at: string
+  expires_at: string
+  storage_path: string
+}
+
+type AuthMode = 'signin' | 'signup'
+
+function readableError(error: unknown) {
+  if (error instanceof Error) return error.message
+  return 'Something went wrong. Please try again.'
+}
+
+function formatTime(value: string) {
+  return new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
+}
+
+export default function Dashboard() {
+  const [session, setSession] = useState<Session | null>(null)
+  const [user, setUser] = useState<User | null>(null)
+  const [authReady, setAuthReady] = useState(false)
+  const [mode, setMode] = useState<AuthMode>('signin')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [shopName, setShopName] = useState('')
+  const [shop, setShop] = useState<Shop | null>(null)
+  const [jobs, setJobs] = useState<Job[]>([])
+  const [filter, setFilter] = useState('active')
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let alive = true
+    ownerClient.auth.getSession().then(({ data }) => {
+      if (!alive) return
+      setSession(data.session)
+      setUser(data.session?.user ?? null)
+      setAuthReady(true)
+    })
+    const { data } = ownerClient.auth.onAuthStateChange((_event, next) => {
+      setSession(next)
+      setUser(next?.user ?? null)
+    })
+    return () => {
+      alive = false
+      data.subscription.unsubscribe()
+    }
+  }, [])
+
+  const loadShop = useCallback(async (ownerId: string) => {
+    const { data, error: queryError } = await ownerClient
+      .from('shops')
+      .select('id,name,accepting_jobs,created_at')
+      .eq('owner_id', ownerId)
+      .maybeSingle()
+    if (queryError) throw queryError
+    setShop(data as Shop | null)
+  }, [])
+
+  const loadJobs = useCallback(async (shopId: string) => {
+    const { data, error: queryError } = await ownerClient
+      .from('print_jobs')
+      .select('id,shop_id,status,customer_name,file_name,copies,color,duplex,paper,created_at,expires_at,storage_path')
+      .eq('shop_id', shopId)
+      .order('created_at', { ascending: false })
+      .limit(100)
+    if (queryError) throw queryError
+    setJobs((data ?? []) as Job[])
+  }, [])
+
+  useEffect(() => {
+    if (!user) {
+      setShop(null)
+      setJobs([])
+      return
+    }
+    let alive = true
+    loadShop(user.id).catch(e => alive && setError(readableError(e)))
+    return () => { alive = false }
+  }, [user, loadShop])
+
+  useEffect(() => {
+    if (!shop) return
+    let alive = true
+    const refresh = () => loadJobs(shop.id).catch(e => alive && setError(readableError(e)))
+    refresh()
+    const channel = ownerClient
+      .channel(`shop-queue-${shop.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'print_jobs', filter: `shop_id=eq.${shop.id}` }, refresh)
+      .subscribe()
+    const timer = window.setInterval(refresh, 15000)
+    return () => {
+      alive = false
+      window.clearInterval(timer)
+      void ownerClient.removeChannel(channel)
+    }
+  }, [shop, loadJobs])
+
+  async function authenticate(event: React.FormEvent) {
+    event.preventDefault()
+    setBusy(true)
+    setError('')
+    setMessage('')
+    try {
+      if (mode === 'signup') {
+        const { data, error: authError } = await ownerClient.auth.signUp({
+          email: email.trim(),
+          password,
+          options: { emailRedirectTo: `${window.location.origin}/dashboard` },
+        })
+        if (authError) throw authError
+        if (!data.session) {
+          setMessage('Account created. Check your email to confirm your address, then return here to sign in.')
+        } else {
+          setMessage('Account created. Now add your shop details.')
+        }
+      } else {
+        const { error: authError } = await ownerClient.auth.signInWithPassword({ email: email.trim(), password })
+        if (authError) throw authError
+      }
+    } catch (e) {
+      setError(readableError(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function createShop(event: React.FormEvent) {
+    event.preventDefault()
+    if (!user) return
+    setBusy(true)
+    setError('')
+    setMessage('')
+    try {
+      const slug = slugifyShopId(shopName)
+      if (slug.length < 3) throw new Error('Please enter a shop name with at least 3 letters or numbers.')
+      const { data: existing, error: lookupError } = await ownerClient.from('shops').select('id').eq('id', slug).maybeSingle()
+      if (lookupError) throw lookupError
+      if (existing) throw new Error('That shop URL is already taken. Try adding your area or a short number to the shop name.')
+      const { error: insertError } = await ownerClient.from('shops').insert({ id: slug, name: shopName.trim(), accepting_jobs: true })
+      if (insertError) throw insertError
+      await loadShop(user.id)
+      setMessage('Your shop workspace is ready.')
+    } catch (e) {
+      setError(readableError(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function changeStatus(job: Job, next: Job['status']) {
+    setBusy(true)
+    setError('')
+    try {
+      const { error: updateError } = await ownerClient
+        .from('print_jobs')
+        .update({ status: next })
+        .eq('id', job.id)
+        .eq('shop_id', job.shop_id)
+      if (updateError) throw updateError
+      if (shop) await loadJobs(shop.id)
+    } catch (e) {
+      setError(readableError(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function openDocument(job: Job) {
+    setError('')
+    try {
+      const { data, error: storageError } = await ownerClient.storage.from('jobs').createSignedUrl(job.storage_path, 60)
+      if (storageError) throw storageError
+      window.open(data.signedUrl, '_blank', 'noopener,noreferrer')
+    } catch (e) {
+      setError(`Could not open this document: ${readableError(e)}`)
+    }
+  }
+
+  async function toggleAccepting() {
+    if (!shop) return
+    setBusy(true)
+    setError('')
+    try {
+      const { data, error: updateError } = await ownerClient
+        .from('shops')
+        .update({ accepting_jobs: !shop.accepting_jobs })
+        .eq('id', shop.id)
+        .select('id,name,accepting_jobs,created_at')
+        .single()
+      if (updateError) throw updateError
+      setShop(data as Shop)
+    } catch (e) {
+      setError(readableError(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function signOut() {
+    await ownerClient.auth.signOut()
+    setSession(null)
+    setUser(null)
+    setShop(null)
+  }
+
+  if (ownerConfigError) return <div className="owner-page"><div className="owner-alert">{ownerConfigError}</div></div>
+  if (!authReady) return <div className="owner-page"><p>Loading your workspace…</p></div>
+
+  if (!session || !user) {
+    return (
+      <section className="owner-page">
+        <div className="owner-auth-card">
+          <div className="owner-mark">QS</div>
+          <p className="owner-eyebrow">QR SMART PRINT · SHOP PORTAL</p>
+          <h1>{mode === 'signin' ? 'Welcome back' : 'Create your shop account'}</h1>
+          <p className="owner-muted">Manage customer print orders from one simple dashboard.</p>
+          <form className="owner-form" onSubmit={authenticate}>
+            <label>Email address<input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required /></label>
+            <label>Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} minLength={8} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} required /></label>
+            <button className="owner-primary" type="submit" disabled={busy}>{busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}</button>
+          </form>
+          {message && <p className="owner-success" role="status">{message}</p>}
+          {error && <p className="owner-alert" role="alert">{error}</p>}
+          <button className="owner-switch" onClick={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setError(''); setMessage('') }}>
+            {mode === 'signin' ? 'New to QR SMART PRINT? Create an account' : 'Already registered? Sign in'}
+          </button>
+        </div>
+      </section>
+    )
+  }
+
+  if (!shop) {
+    return (
+      <section className="owner-page">
+        <div className="owner-auth-card">
+          <div className="owner-mark">QS</div>
+          <p className="owner-eyebrow">ONE LAST STEP</p>
+          <h1>Set up your shop</h1>
+          <p className="owner-muted">Choose the name customers will see when they scan your QR code.</p>
+          <form className="owner-form" onSubmit={createShop}>
+            <label>Shop name<input value={shopName} onChange={e => setShopName(e.target.value)} minLength={3} maxLength={80} placeholder="e.g. City Copy Centre" required /></label>
+            <button className="owner-primary" type="submit" disabled={busy}>{busy ? 'Creating…' : 'Create my shop'}</button>
+          </form>
+          {error && <p className="owner-alert" role="alert">{error}</p>}
+          <button className="owner-switch" onClick={signOut}>Sign out</button>
+        </div>
+      </section>
+    )
+  }
+
+  const visibleJobs = jobs.filter(job => {
+    if (filter === 'active') return ['pending', 'printing', 'uploading'].includes(job.status)
+    if (filter === 'done') return job.status === 'printed'
+    if (filter === 'rejected') return ['rejected', 'expired'].includes(job.status)
+    return true
+  })
+  const pending = jobs.filter(j => j.status === 'pending').length
+  const printing = jobs.filter(j => j.status === 'printing').length
+  const completed = jobs.filter(j => j.status === 'printed').length
+
+  return (
+    <section className="owner-dashboard">
+      <header className="owner-dashboard-head">
+        <div><p className="owner-eyebrow">QR SMART PRINT · SHOP WORKSPACE</p><h1>{shop.name}</h1><p className="owner-muted">Your live print queue</p></div>
+        <button className="owner-secondary" onClick={signOut}>Sign out</button>
+      </header>
+      <div className="owner-shop-tools">
+        <div><span className={shop.accepting_jobs ? 'owner-dot live' : 'owner-dot'} />{shop.accepting_jobs ? 'Accepting orders' : 'Orders paused'}</div>
+        <button className="owner-secondary" onClick={toggleAccepting} disabled={busy}>{shop.accepting_jobs ? 'Pause new orders' : 'Accept new orders'}</button>
+      </div>
+      <div className="owner-metrics">
+        <article><span>Pending</span><strong>{pending}</strong></article>
+        <article><span>Printing</span><strong>{printing}</strong></article>
+        <article><span>Completed</span><strong>{completed}</strong></article>
+      </div>
+      <div className="owner-queue-head"><div><h2>Orders</h2><p className="owner-muted">Recent customer submissions</p></div><span>{jobs.length} recent</span></div>
+      <nav className="owner-filters" aria-label="Filter orders">
+        {['active', 'done', 'rejected', 'all'].map(key => <button key={key} className={filter === key ? 'active' : ''} onClick={() => setFilter(key)}>{key === 'active' ? 'Active' : key === 'done' ? 'Completed' : key === 'rejected' ? 'Rejected / expired' : 'All'}</button>)}
+      </nav>
+      {error && <p className="owner-alert" role="alert">{error}</p>}
+      {visibleJobs.length === 0 ? <div className="owner-empty"><strong>No orders here yet</strong><p>When a customer submits a document through your shop QR code, it will appear here.</p></div> : (
+        <div className="owner-orders">
+          {visibleJobs.map(job => (
+            <article className="owner-order" key={job.id}>
+              <div className="owner-order-top"><div><strong>{job.customer_name}</strong><p>{job.file_name}</p></div><span className={`owner-status ${job.status}`}>{job.status}</span></div>
+              <div className="owner-order-meta"><span>{job.copies} copies</span><span>{job.color ? 'Colour' : 'B&W'}</span><span>{job.paper}</span><span>{job.duplex ? 'Double-sided' : 'Single-sided'}</span><span>{formatTime(job.created_at)}</span></div>
+              <div className="owner-order-actions">
+                <button className="owner-secondary" onClick={() => openDocument(job)}>Open document</button>
+                {job.status === 'pending' && <button className="owner-primary small" disabled={busy} onClick={() => changeStatus(job, 'printing')}>Mark printing</button>}
+                {job.status === 'printing' && <button className="owner-primary small" disabled={busy} onClick={() => changeStatus(job, 'printed')}>Mark done</button>}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+      <p className="owner-footnote">Shop URL: <code>{window.location.origin}/s/{shop.id}</code> · Add your QR poster in the next setup step.</p>
+    </section>
+  )
+}
