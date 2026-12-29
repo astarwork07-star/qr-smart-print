@@ -126,7 +126,7 @@ describe('payment states', () => {
 
   it('the customer status page sees payment state and the frozen estimate', async () => {
     const id = await job({ status: 'printed', estimate: 777 })
-    const rows = await db.as(ANON, `select payment_status, estimated_paise from public.job_status_public($1, $2)`, [id, TOKEN])
+    const rows = await db.as(ANON, `select payment_status, estimated_paise from public.job_status_public_v2($1, $2)`, [id, TOKEN])
     expect(rows[0]).toEqual({ payment_status: 'unpaid', estimated_paise: 777 })
   })
 })
