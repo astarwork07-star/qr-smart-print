@@ -13,14 +13,13 @@ const PENDING = '40000000-0000-4000-8000-000000000002'
 const UPLOADING = '40000000-0000-4000-8000-000000000003'
 let db: TestDb
 let applied: string[]
-let upiErrorBefore: string | undefined
 
 beforeAll(async () => {
   db = await TestDb.create({ until: PRODUCTION_VERSION })
   const hash = await sha256Hex(TOKEN)
   await db.admin(`insert into auth.users (id, email) values ($1, 'owner@example.test')`, [OWNER])
   // A v0.2.0 shop: created through RLS like the old desktop app did.
-  await db.as(user(OWNER), `insert into public.shops (id, name, price_bw_paise) values ('aman-singh', 'Aman Singh', 200)`)
+  await db.as(user(OWNER), `insert into public.shops (id, name) values ('aman-singh', 'Aman Singh')`)
   for (const [id, status, deleted] of [
     [PRINTED, 'printed', true],
     [PENDING, 'pending', false],
@@ -34,9 +33,6 @@ beforeAll(async () => {
     )
   }
   await db.as(SERVICE, `insert into public.billing_events (event_id, event, payload) values ('evt_legacy', 'subscription.activated', '{"a":1}')`)
-  // Bug present in production today: the UPI check uses {1,256}, which
-  // PostgreSQL rejects (max 255), so saving any UPI ID fails.
-  upiErrorBefore = (await db.tryAs(user(OWNER), `update public.shops set upi_vpa = 'amanxthink11@pingpay' where id = 'aman-singh'`)).error
   applied = await db.migrate({ from: PRODUCTION_VERSION })
 }, 60_000)
 
@@ -47,25 +43,14 @@ describe('upgrade from the production schema', () => {
     expect(applied).toEqual([
       '20261213000000', '20261214000000', '20261215000000', '20261216000000',
       '20261229094830', '20261229095030', '20261229095058', '20261229095341',
-      '20261229095601', '20261229100220', '20261229100805', '20261229101600', '20261229103000',
+      '20261229095601', '20261229100220', '20261229100805', '20261229101600', '20261229103000', '20261229115000',
     ])
   })
 
-  it('REGRESSION: saving a UPI ID failed on the production schema and works after the fix', async () => {
-    expect(upiErrorBefore).toMatch(/invalid regular expression: invalid repetition count/)
-    await db.as(user(OWNER), `update public.shops set upi_vpa = 'amanxthink11@pingpay', upi_name = 'Aman Singh' where id = 'aman-singh'`)
-    expect((await db.admin(`select upi_vpa from public.shops where id = 'aman-singh'`))[0].upi_vpa).toBe('amanxthink11@pingpay')
-    // Still validated: garbage and over-long handles are rejected.
-    expect((await db.tryAs(user(OWNER), `update public.shops set upi_vpa = 'not a upi id' where id = 'aman-singh'`)).error).toMatch(/check constraint/)
-    expect((await db.tryAs(user(OWNER), `update public.shops set upi_vpa = repeat('a', 256) || '@okaxis' where id = 'aman-singh'`)).error).toMatch(/check constraint/)
-    await db.as(user(OWNER), `update public.shops set upi_vpa = repeat('a', 255) || '@okaxis' where id = 'aman-singh'`)
-    await db.as(user(OWNER), `update public.shops set upi_vpa = null, upi_name = null where id = 'aman-singh'`)
-  })
-
-  it('keeps the shop, its QR link id, account and prices', async () => {
-    const shop = await db.as(ANON, `select id, name, price_bw_paise, upi_enabled from public.shop_public('aman-singh')`)
-    expect(shop).toEqual([{ id: 'aman-singh', name: 'Aman Singh', price_bw_paise: 200, upi_enabled: false }])
-    expect((await db.as(user(OWNER), `select plan, monthly_limit from public.my_shop_billing()`))[0]).toEqual({ plan: 'free', monthly_limit: 100 })
+  it('keeps the shop, its QR link id and account', async () => {
+    const shop = await db.as(ANON, `select id, name, accepting_jobs, is_live from public.shop_public('aman-singh')`)
+    expect(shop).toEqual([{ id: 'aman-singh', name: 'Aman Singh', accepting_jobs: true, is_live: false }])
+    expect((await db.as(user(OWNER), `select id, name from public.shops where id = 'aman-singh'`))[0]).toEqual({ id: 'aman-singh', name: 'Aman Singh' })
   })
 
   it('keeps every job; old jobs get safe defaults', async () => {
@@ -79,9 +64,13 @@ describe('upgrade from the production schema', () => {
     ])
   })
 
-  it('customer status route uses the current token-gated status RPC', async () => {
-    const r = await db.as(ANON, `select status::text, page_count, payment_status, estimated_paise from public.job_status_public_v2($1, $2)`, [PENDING, TOKEN])
-    expect(r).toEqual([{ status: 'pending', page_count: 4, payment_status: 'unpaid', estimated_paise: null }])
+  it('customer status route uses the token-gated RPC without payment or price fields', async () => {
+    const r = await db.as(ANON, `select * from public.job_status_public_v2($1, $2)`, [PENDING, TOKEN])
+    expect(r).toHaveLength(1)
+    expect(r[0]).toMatchObject({ status: 'pending', page_count: 4, file_name: 'notes.pdf' })
+    expect(Object.keys(r[0])).not.toContain('payment_status')
+    expect(Object.keys(r[0])).not.toContain('estimated_paise')
+    expect(Object.keys(r[0])).not.toContain('upi_vpa')
   })
 
   it('the v0.2.0 desktop status flow still works (pending -> printing -> printed)', async () => {
