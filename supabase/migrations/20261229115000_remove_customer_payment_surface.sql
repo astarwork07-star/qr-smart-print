@@ -1,13 +1,20 @@
--- Remove customer-facing payment and subscription APIs from the cloud-only product.
--- Legacy columns/tables are retained temporarily to avoid destructive data changes.
+-- Remove customer-facing payment and subscription behaviour without dropping
+-- legacy columns or changing public RPC signatures used by existing clients.
+-- Sensitive price/UPI/payment fields remain NULL in public customer responses.
 
-drop function if exists public.shop_public(text);
-create function public.shop_public(p_shop_id text)
+create or replace function public.shop_public(p_shop_id text)
 returns table (
   id text,
   name text,
   accepting_jobs boolean,
-  is_live boolean
+  is_live boolean,
+  price_bw_paise integer,
+  price_color_paise integer,
+  upi_enabled boolean,
+  price_bw_duplex_paise integer,
+  price_color_duplex_paise integer,
+  price_letter_extra_paise integer,
+  price_legal_extra_paise integer
 )
 language sql
 stable
@@ -17,7 +24,14 @@ as $function$
   select s.id,
          s.name,
          (s.accepting_jobs and s.suspended_at is null),
-         coalesce(s.last_seen_at > now() - interval '90 seconds', false)
+         coalesce(s.last_seen_at > now() - interval '90 seconds', false),
+         null::integer,
+         null::integer,
+         false,
+         null::integer,
+         null::integer,
+         null::integer,
+         null::integer
   from public.shops s
   where s.id = p_shop_id;
 $function$;
@@ -25,8 +39,7 @@ $function$;
 revoke all on function public.shop_public(text) from public, anon, authenticated;
 grant execute on function public.shop_public(text) to anon, authenticated;
 
-drop function if exists public.job_status_public_v2(uuid, text);
-create function public.job_status_public_v2(p_job_id uuid, p_token text)
+create or replace function public.job_status_public_v2(p_job_id uuid, p_token text)
 returns table (
   status public.job_status,
   reject_reason text,
@@ -39,8 +52,15 @@ returns table (
   created_at timestamptz,
   shop_id text,
   shop_name text,
+  price_bw_paise integer,
+  price_color_paise integer,
+  upi_vpa text,
+  upi_name text,
   page_ranges text,
   selected_pages integer,
+  estimated_paise integer,
+  payment_status text,
+  payment_method text,
   queue_token text,
   expires_at timestamptz,
   retention_minutes smallint
@@ -61,8 +81,15 @@ as $function$
          j.created_at,
          s.id,
          s.name,
+         null::integer,
+         null::integer,
+         null::text,
+         null::text,
          j.page_ranges,
          j.selected_pages,
+         null::integer,
+         null::text,
+         null::text,
          j.queue_token,
          j.expires_at,
          j.retention_minutes
