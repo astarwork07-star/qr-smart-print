@@ -24,8 +24,9 @@ Customers scan a shop-specific QR code, upload documents and select print settin
 - Initial shop workspace creation.
 - Live order list with Realtime refresh and 15-second polling fallback.
 - Shop accepting-orders toggle.
-- Server-side 10/30/60-minute document retention with database-clock expiry.
+- Customer-selectable 10/30/60-minute document retention, enforced from the database clock.
 - Atomic three-digit queue tokens allocated per shop and India business day (001–999; no same-day reuse).
+- Customer status page displays the queue number and a live expiry countdown; status details remain protected by the secret job token.
 - Order status actions: pending → printing → printed.
 - Short-lived signed document links for the authenticated shop owner, subject to Storage RLS.
 
@@ -33,14 +34,13 @@ Customers scan a shop-specific QR code, upload documents and select print settin
 
 ## Next development phases
 
-1. Complete customer-facing queue-token display and expiry countdown.
-2. Adapt customer uploads to the product specification (PDF/JPG/PNG, 1–3 files, 15 MB each) and ensure all-file cleanup.
-3. Finish dashboard actions (reject, delete, filters, sound alerts) and shop QR/poster management.
-4. Configure Supabase Auth Site URL, allowed redirects and production SMTP.
-5. Add platform-owner admin tools, tenant suspension and monthly usage controls.
-6. Complete end-to-end multi-shop isolation, upload, cleanup and print workflow tests.
-7. Configure billing only after payment-provider credentials and plans are supplied.
-8. Promote the tested release from preview to production.
+1. Adapt customer uploads to the product specification (PDF/JPG/PNG, 1–3 files, 15 MB each) and ensure all-file cleanup.
+2. Finish dashboard actions (reject, delete, filters, sound alerts) and shop QR/poster management.
+3. Configure Supabase Auth Site URL, allowed redirects and production SMTP.
+4. Add platform-owner admin tools, tenant suspension and monthly usage controls.
+5. Complete end-to-end multi-shop isolation, upload, cleanup and print workflow tests.
+6. Configure billing only after payment-provider credentials and plans are supplied.
+7. Promote the tested release from preview to production.
 
 ## Repository structure
 
