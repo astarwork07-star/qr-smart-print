@@ -3,6 +3,7 @@ import type { Session, User } from '@supabase/supabase-js'
 import { slugifyShopId } from '@rules'
 import { ownerClient, ownerConfigError } from '../lib/ownerClient'
 import { usePageMeta } from '../lib/meta'
+import { shopCustomerUrl, shopPosterHtml, shopQrImageUrl } from '../lib/shopQr'
 
 type Shop = {
   id: string
@@ -314,6 +315,27 @@ export default function Dashboard() {
     }
   }
 
+  async function copyShopUrl(url: string) {
+    try {
+      await navigator.clipboard.writeText(url)
+      setMessage('Customer shop link copied.')
+    } catch {
+      setError('Could not copy the link. Select and copy the shop URL manually.')
+    }
+  }
+
+  function printShopPoster(shopName: string, customerUrl: string, qrUrl: string) {
+    const poster = window.open('', '_blank')
+    if (!poster) {
+      setError('Your browser blocked the poster window. Allow pop-ups and try again.')
+      return
+    }
+    poster.opener = null
+    poster.document.open()
+    poster.document.write(shopPosterHtml(shopName, customerUrl, qrUrl))
+    poster.document.close()
+  }
+
   async function signOut() {
     await ownerClient.auth.signOut()
     setSession(null)
@@ -368,6 +390,8 @@ export default function Dashboard() {
     )
   }
 
+  const customerUrl = shopCustomerUrl(window.location.origin, shop.id)
+  const qrUrl = shopQrImageUrl(customerUrl)
   const visibleJobs = jobs.filter(job => {
     if (filter === 'active') return ['pending', 'printing', 'uploading'].includes(job.status)
     if (filter === 'done') return job.status === 'printed'
@@ -388,6 +412,24 @@ export default function Dashboard() {
         <div><span className={shop.accepting_jobs ? 'owner-dot live' : 'owner-dot'} />{shop.accepting_jobs ? 'Accepting orders' : 'Orders paused'}</div>
         <button className="owner-secondary" onClick={toggleAccepting} disabled={busy}>{shop.accepting_jobs ? 'Pause new orders' : 'Accept new orders'}</button>
       </div>
+      <section className="owner-qr-panel" aria-labelledby="owner-qr-title">
+        <div className="owner-qr-copy">
+          <p className="owner-eyebrow">YOUR CUSTOMER ENTRY POINT</p>
+          <h2 id="owner-qr-title">Shop QR code</h2>
+          <p>Customers scan this code to upload documents and send print instructions to your queue.</p>
+          <label className="owner-shop-url">Customer link<input readOnly value={customerUrl} onFocus={e => e.currentTarget.select()} /></label>
+          <div className="owner-qr-actions">
+            <button className="owner-primary" type="button" onClick={() => void copyShopUrl(customerUrl)}>Copy shop link</button>
+            <button className="owner-secondary" type="button" onClick={() => printShopPoster(shop.name, customerUrl, qrUrl)}>Print QR poster</button>
+            <button className="owner-secondary" type="button" onClick={() => window.open(qrUrl, '_blank', 'noopener,noreferrer')}>Open QR image</button>
+          </div>
+          <p className="owner-qr-note">The QR code contains only your public shop link. Keep the poster at your counter.</p>
+        </div>
+        <div className="owner-qr-preview">
+          <img src={qrUrl} alt={'QR code for ' + shop.name + ' customer upload page'} loading="lazy" />
+          <span>Scan to send documents</span>
+        </div>
+      </section>
       <div className="owner-metrics">
         <article><span>Pending</span><strong>{pending}</strong></article>
         <article><span>Printing</span><strong>{printing}</strong></article>
@@ -422,7 +464,7 @@ export default function Dashboard() {
           ))}
         </div>
       )}
-      <p className="owner-footnote">Shop URL: <code>{window.location.origin}/s/{shop.id}</code> · Add your QR poster in the next setup step.</p>
+      <p className="owner-footnote">Your shop link and QR poster are ready to share with customers.</p>
     </section>
   )
 }
