@@ -23,7 +23,7 @@ serve('platform-admin', async (req) => {
   if (body.action === 'list') {
     const { data: shops, error } = await admin
       .from('shops')
-      .select('id,name,accepting_jobs,plan,plan_expires_at,created_at,last_seen_at,suspended_at,suspension_reason')
+      .select('id,name,accepting_jobs,created_at,last_seen_at,suspended_at,suspension_reason')
       .order('created_at', { ascending: false })
       .limit(200)
     if (error) return errorResponse(500, 'Could not load shops')
