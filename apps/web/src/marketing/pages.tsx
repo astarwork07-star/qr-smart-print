@@ -19,7 +19,6 @@ import type { Lang } from '../lib/i18n'
 import { usePageMeta } from '../lib/meta'
 import type { MarketingPage, UseCaseSlug } from '../lib/routes'
 import { jobLink, recentJobs } from '../lib/storage'
-import { site } from '../site'
 import { CtaBand, PricingCards, PrintOptions, Showcase, Trust, UseCaseGrid } from './blocks'
 import { content, repoDoc, type SiteContent } from './content'
 
