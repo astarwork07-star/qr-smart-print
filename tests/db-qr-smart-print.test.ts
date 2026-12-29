@@ -23,7 +23,7 @@ describe('shop queue token allocation', () => {
     expect(first[0].queue_token).toBe('001')
     expect(second[0].queue_token).toBe('002')
     expect(otherShop[0].queue_token).toBe('001')
-    expect(first[0].queue_day).toBe(second[0].queue_day)
+    expect(first[0].queue_day).toEqual(second[0].queue_day)
   })
 
   it('does not expose counters or allocator to customers or shop owners', async () => {
@@ -34,7 +34,7 @@ describe('shop queue token allocation', () => {
   })
 
   it('stops at 999 instead of reusing a token on the same shop/day', async () => {
-    const day = (await db.admin<{ day: string }>(`select (now() at time zone 'Asia/Kolkata')::date::text day`))[0].day
+    const day = (await db.admin<{ day: string }>(`select (now() at time zone 'Asia/Kolkata')::date::text as business_day`))[0].business_day
     await db.admin(
       `insert into public.daily_counters (shop_id, queue_day, last_value) values ('token-shop-a', $1::date, 999)
        on conflict (shop_id, queue_day) do update set last_value = 999`,
@@ -113,7 +113,7 @@ describe('document retention', () => {
        values ($1::uuid, 'token-shop-a', 'Customer', 'bad.pdf', 'token-shop-a/' || $1 || '.pdf', 'uploading', 'hash', 15)`,
       [id],
     )
-    expect(result.error).toMatch(/check constraint|violates check constraint/i)
+    expect(result.error).toMatch(/retention must be 10, 30 or 60 minutes|check constraint/i)
   })
 
   it('enforces unique queue tokens within a shop and business day', async () => {
