@@ -106,7 +106,7 @@ export default function PlatformAdmin() {
   )
 
   const suspended = shops.filter(shop => Boolean(shop.suspended_at)).length
-  const active = shops.filter(shop => !shop.suspended_at).length
+  const accepting = shops.filter(shop => !shop.suspended_at && shop.accepting_jobs).length
 
   return (
     <section className="owner-dashboard platform-admin">
@@ -119,7 +119,7 @@ export default function PlatformAdmin() {
       <div className="owner-metrics">
         <article><span>Registered shops</span><strong>{shops.length}</strong></article>
         <article><span>Suspended</span><strong>{suspended}</strong></article>
-        <article><span>Active shops</span><strong>{active}</strong></article>
+        <article><span>Accepting orders</span><strong>{accepting}</strong></article>
       </div>
       <div className="owner-queue-head"><div><h2>Registered shops</h2><p className="owner-muted">Showing up to 200 newest shop records.</p></div><button className="owner-secondary" onClick={() => void loadShops()} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</button></div>
       {shops.length === 0 && !loading ? <div className="owner-empty"><strong>No shops found</strong><p>Registered shops will appear here.</p></div> : (
