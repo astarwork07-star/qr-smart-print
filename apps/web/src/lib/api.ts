@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import type { JobStatus, PaymentMethod, PaymentStatus, PrintOptions } from '@rules'
+import type { JobStatus, PrintOptions } from '@rules'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
@@ -17,13 +17,6 @@ export interface PublicShop {
   name: string
   accepting_jobs: boolean
   is_live: boolean
-  price_bw_paise: number | null
-  price_color_paise: number | null
-  upi_enabled: boolean
-  price_bw_duplex_paise: number | null
-  price_color_duplex_paise: number | null
-  price_letter_extra_paise: number | null
-  price_legal_extra_paise: number | null
 }
 
 export interface PublicJob {
@@ -38,16 +31,8 @@ export interface PublicJob {
   created_at: string
   shop_id: string
   shop_name: string
-  price_bw_paise: number | null
-  price_color_paise: number | null
-  upi_vpa: string | null
-  upi_name: string | null
   page_ranges: string | null
   selected_pages: number | null
-  /** Frozen at upload from the shop's prices: an estimate, not a payment. */
-  estimated_paise: number | null
-  payment_status: PaymentStatus
-  payment_method: PaymentMethod | null
   queue_token: string | null
   expires_at: string | null
   retention_minutes: number
@@ -63,13 +48,6 @@ export async function getJobStatus(jobId: string, token: string): Promise<Public
   const { data, error } = await supabase.rpc('job_status_public_v2', { p_job_id: jobId, p_token: token })
   if (error) throw new Error('Could not load status')
   return (data as PublicJob[])[0] ?? null
-}
-
-/** The customer reports a payment. The shop still has to confirm it. */
-export async function claimPayment(jobId: string, token: string): Promise<PaymentStatus | null> {
-  const { data, error } = await supabase.rpc('job_claim_payment', { p_job_id: jobId, p_token: token })
-  if (error) throw new Error('Could not send. Please tell the shop at the counter.')
-  return (data as PaymentStatus | null) ?? null
 }
 
 async function callFunction<T>(name: string, body: Record<string, unknown>): Promise<T> {
