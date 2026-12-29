@@ -4,7 +4,7 @@
 // counts its pages, and moves the job from 'uploading' to 'pending' so the
 // shop sees it. Anything rejected is deleted from storage at once.
 import { PDFDocument } from 'npm:pdf-lib@1.17.1'
-import { estimateCharge, MAX_UPLOAD_BYTES, pricingFromShop, resolvePageRanges, type PaperSize } from '../_shared/jobRules.ts'
+import { MAX_UPLOAD_BYTES, resolvePageRanges } from '../_shared/jobRules.ts'
 import { checkPages, scanPdf } from '../_shared/pdfCheck.ts'
 import { adminClient, errorResponse, json, readJson, serve, sha256Hex, timingSafeEqual } from '../_shared/http.ts'
 
@@ -22,7 +22,7 @@ serve('submit-job', async (req, log) => {
   const admin = adminClient()
   const { data: job, error } = await admin
     .from('print_jobs')
-    .select('id, shop_id, status, storage_path, status_token_hash, page_ranges, copies, color, duplex, paper')
+    .select('id, shop_id, status, storage_path, status_token_hash, page_ranges')
     .eq('id', jobId)
     .maybeSingle()
   if (error) return errorResponse(500, 'Could not load job')
@@ -66,20 +66,6 @@ serve('submit-job', async (req, log) => {
   const selection = resolvePageRanges(job.page_ranges, sizes.length)
   if (!selection.ok) return reject(selection.error)
 
-  // Frozen estimate from the shop's prices right now (display + reports only;
-  // what the customer actually paid is recorded by the shop).
-  const { data: shop } = await admin
-    .from('shops')
-    .select('price_bw_paise, price_color_paise, price_bw_duplex_paise, price_color_duplex_paise, price_letter_extra_paise, price_legal_extra_paise')
-    .eq('id', job.shop_id)
-    .maybeSingle()
-  const estimate = shop
-    ? estimateCharge(
-        { pages: selection.value.count, copies: job.copies, color: job.color, duplex: job.duplex, paper: job.paper as PaperSize },
-        pricingFromShop(shop),
-      )
-    : null
-
   const { data: updated, error: updErr } = await admin
     .from('print_jobs')
     .update({
@@ -88,7 +74,6 @@ serve('submit-job', async (req, log) => {
       size_bytes: bytes.length,
       page_ranges: selection.value.ranges,
       selected_pages: selection.value.count,
-      estimated_paise: estimate?.total ?? null,
     })
     .eq('id', jobId)
     .eq('status', 'uploading')
