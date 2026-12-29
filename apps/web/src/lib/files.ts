@@ -5,14 +5,19 @@ import type { SourceItem } from './pdf'
 // ~A4 at 300 dpi on the long side: plenty for print, small to upload.
 const MAX_IMAGE_SIDE = 3508
 
-export const ACCEPT = 'application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.pdf,.jpg,.jpeg,.png,.webp,.heic'
+export const MAX_SOURCE_FILES = 3
+export const MAX_SOURCE_FILE_BYTES = 15 * 1024 * 1024
+export const ACCEPT = 'application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png'
 
 export async function readFileAsItem(file: File): Promise<SourceItem> {
+  if (file.size > MAX_SOURCE_FILE_BYTES) {
+    throw new Error(`${file.name}: each file must be 15 MB or smaller`)
+  }
   const lower = file.name.toLowerCase()
   if (file.type === 'application/pdf' || lower.endsWith('.pdf')) {
     return { kind: 'pdf', name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) }
   }
-  if (file.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif)$/.test(lower)) {
+  if (file.type === 'image/jpeg' || file.type === 'image/png' || /\.(jpe?g|png)$/.test(lower)) {
     return { kind: 'jpg', name: file.name, bytes: await normaliseImage(file) }
   }
   throw new Error(`${file.name}: only PDF and photos (JPG, PNG) are supported`)
