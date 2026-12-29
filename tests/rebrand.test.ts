@@ -16,7 +16,7 @@ const tauri = JSON.parse(read('apps/desktop/src-tauri/tauri.conf.json'))
 const capabilities = JSON.parse(read('apps/desktop/src-tauri/capabilities/default.json'))
 
 describe('brand', () => {
-  it('is PrintMonk with the agreed tagline and palette', () => {
+  it('uses the QR SMART PRINT brand and agreed tagline/palette', () => {
     expect(brand.name).toBe('QR SMART PRINT')
     expect(brand.tagline).toBe('Your shop. Your print queue. Online.')
     expect(brand.colors).toMatchObject({
