@@ -207,7 +207,7 @@ const en = {
   cta: {
     title: 'Give your customers a simple way to upload print jobs',
     text: `Create your shop online, share its QR code and manage incoming print orders in your browser.`,
-    primary: 'Download for Windows',
+    primary: 'Open shop dashboard',
     secondary: 'Read the docs',
   },
   footer: {
@@ -298,8 +298,8 @@ const en = {
       lead: 'How QR SMART PRINT protects customers\' documents today. Every point below describes the released system.',
       sections: [
         { title: 'Documents', points: ['Documents are stored in a private bucket. Customer uploads accept PDF, JPG and PNG source files, up to three files of 15 MB each.', 'Only the shop the document was sent to can download it, through short-lived links.', 'Each order uses a 10, 30 or 60-minute retention setting; expired documents are cleaned up automatically.', 'Order metadata is subject to the platform's separate retention and cleanup rules.'] },
-        { title: 'Access control', points: ['Customers have no direct access to the database at all.', 'A job\'s status page needs a secret code that only the customer\'s phone has; it never leaves the browser in requests.', 'Shop owners see only their own shop and jobs, and cannot change their own plan.'] },
-        { title: 'Checks and limits', points: ['Every upload is validated on the server: real PDF, page count, size, print options.', 'Rate limits per network and per shop, and monthly plan limits, enforced on the server.', 'All traffic uses HTTPS.'] },
+        { title: 'Access control', points: ['Customers have no direct access to the database at all.', 'A job\'s status page needs a secret code that only the customer\'s phone has; it never leaves the browser in requests.', 'Shop owners can access only their own shop and its orders.'] },
+        { title: 'Checks and limits', points: ['Uploads are checked on the server for supported file types, size and print-option limits.', 'Abuse controls and shop-level access rules are enforced by the backend.', 'All traffic uses HTTPS.'] },
         { title: 'Payments', points: ['Customer payment collection is not part of the first release.', 'Subscription billing is deferred until the core workflow is stable.'] },
         { title: 'Browser dashboard', points: ['Shopkeepers sign in to a browser dashboard; customer documents remain in private cloud storage.', 'Shopkeepers download documents and control printing manually with their existing printer software.'] },
         { title: 'Open source', points: ['All code is public under the MIT licence, including the database rules.', 'Found a security issue? Email us instead of posting it publicly.'] },
@@ -313,7 +313,7 @@ const en = {
       quickTitle: 'Quick start for shops',
       quick: ['Open the website and register for a shopkeeper account.', 'Create your account and shop.', 'Create your shop and print or display its QR poster.', 'Put the poster on your counter. Done.'],
       cards: [
-        { icon: 'book', title: 'Product guide', text: 'Installing, daily use, plans, UPI payments and the customer flow.', path: 'docs/02-product-guide.md' },
+        { icon: 'book', title: 'Product guide', text: 'Shop registration, QR setup, order queue and customer upload flow.', path: 'docs/02-product-guide.md' },
         { icon: 'shield', title: 'Architecture and security', text: 'System design, the life of a print job and the security model.', path: 'docs/03-architecture-and-security.md' },
         { icon: 'monitor', title: 'Deployment guide', text: 'Self-host the cloud service using your own Supabase account.', path: 'docs/NETLIFY-DEPLOYMENT.md' },
         { icon: 'users', title: 'Problem and market', text: 'Why QR-based document intake helps busy print counters.', path: 'docs/01-problem-and-market.md' },
@@ -325,9 +325,9 @@ const en = {
   meta: {
     home: { title: `${brand.name}: ${brand.tagline}`, description: 'A cloud-based print-shop platform with shop-specific QR uploads, a browser order queue and private document storage.' },
     features: { title: `Features · ${brand.name}`, description: 'Shop-specific QR uploads, browser order queue, private document storage, retention controls and Hindi/English customer page.' },
-    'how-it-works': { title: `How it works · ${brand.name}`, description: 'Install the desktop app, put up your QR code, and customers send documents from their phone. Three steps from upload to print.' },
+    'how-it-works': { title: `How it works · ${brand.name}`, description: 'Create a shop, share its QR code and receive customer documents in your browser dashboard.' },
     pricing: { title: `Pricing · ${brand.name}`, description: `Cloud-based shop order management with customer QR uploads, private document storage and a browser dashboard.` },
-    download: { title: `Download ${brand.deskName} for Windows`, description: 'Cloud-based print-shop order management for shopkeepers and their customers.' },
+    download: { title: 'Shop dashboard', description: 'Cloud-based print-shop order management for shopkeepers and their customers.' },
     security: { title: `Security and privacy · ${brand.name}`, description: 'Private storage, automatic deletion, server-side checks and open-source code. How ${brand.name} protects customer documents.' },
     docs: { title: `Docs · ${brand.name}`, description: 'Product guide, architecture, security model and self-hosting documentation.' },
     notFound: { title: `Page not found · ${brand.name}`, description: 'This page does not exist.' },
@@ -547,7 +547,7 @@ const hi: SiteContent = {
       sections: [
         { title: 'डॉक्यूमेंट', points: ['डॉक्यूमेंट निजी बकेट में रखे जाते हैं। ग्राहक एक ऑर्डर में PDF, JPG और PNG की अधिकतम 3 फ़ाइलें, हर एक 15 MB तक अपलोड कर सकते हैं।', 'सिर्फ़ वही दुकान कम समय के लिंक से डाउनलोड कर सकती है जिसे भेजा गया।', 'हर ऑर्डर में 10, 30 या 60 मिनट की retention सेटिंग होती है; अवधि पूरी होने पर डॉक्यूमेंट अपने आप हटाए जाते हैं।', 'ऑर्डर की जानकारी प्लेटफ़ॉर्म के अलग डेटा-retention और cleanup नियमों के अनुसार रखी जाती है।'] },
         { title: 'पहुँच नियंत्रण', points: ['ग्राहकों की डेटाबेस तक कोई सीधी पहुँच नहीं है।', 'जॉब की स्थिति के लिए एक गुप्त कोड चाहिए जो सिर्फ़ ग्राहक के फ़ोन में है; यह कभी अनुरोधों में ब्राउज़र से बाहर नहीं जाता।', 'दुकानदार सिर्फ़ अपनी दुकान और उसके ऑर्डर देख सकते हैं।'] },
-        { title: 'जाँच और सीमाएँ', points: ['हर अपलोड सर्वर पर जाँचा जाता है: असली PDF, पेज गिनती, आकार, प्रिंट विकल्प।', 'प्रति नेटवर्क और प्रति दुकान दर सीमा, और मासिक प्लान सीमा, सर्वर पर लागू।', 'सारा ट्रैफ़िक HTTPS से जाता है।'] },
+        { title: 'जाँच और सीमाएँ', points: ['अपलोड की फ़ाइल टाइप, आकार और प्रिंट विकल्पों की जाँच सर्वर पर होती है।', 'बैकएंड पर दुरुपयोग नियंत्रण और दुकान-स्तर के access नियम लागू हैं।', 'सारा ट्रैफ़िक HTTPS से जाता है।'] },
         { title: 'भुगतान', points: ['पहले रिलीज़ में ग्राहक भुगतान संग्रह की सुविधा शामिल नहीं है।', 'मुख्य ऑर्डर प्रक्रिया स्थिर होने के बाद सब्सक्रिप्शन बिलिंग जोड़ी जाएगी।'] },
         { title: 'ब्राउज़र डैशबोर्ड', points: ['दुकानदार ब्राउज़र डैशबोर्ड में लॉगिन करते हैं; ग्राहक डॉक्यूमेंट निजी क्लाउड स्टोरेज में रहते हैं।', 'दुकानदार डॉक्यूमेंट डाउनलोड करते हैं और अपने मौजूदा प्रिंटर सॉफ़्टवेयर से मैन्युअल प्रिंट करते हैं।'] },
         { title: 'ओपन सोर्स', points: ['डेटाबेस नियमों सहित पूरा कोड MIT लाइसेंस में सार्वजनिक है।', 'कोई सुरक्षा समस्या मिली? सार्वजनिक पोस्ट के बजाय हमें ईमेल करें।'] },
@@ -559,9 +559,9 @@ const hi: SiteContent = {
       title: 'डॉक्यूमेंटेशन',
       lead: 'दुकानदारों, खुद होस्ट करने वालों और योगदानकर्ताओं के लिए गाइड। पूरे डॉक्स ओपन-सोर्स रिपॉज़िटरी में हैं (अंग्रेज़ी में)।',
       quickTitle: 'दुकानों के लिए जल्दी शुरुआत',
-      quick: ['ब्राउज़र डैशबोर्ड डाउनलोड और इंस्टॉल करें।', 'अपना अकाउंट और दुकान बनाएँ।', 'अपनी दुकान बनाएँ और QR पोस्टर प्रिंट या डिस्प्ले करें।', 'पोस्टर काउंटर पर लगाएँ। बस।'],
+      quick: ['वेबसाइट खोलें और दुकानदार अकाउंट बनाएँ।', 'अपना अकाउंट और दुकान बनाएँ।', 'अपनी दुकान बनाएँ और QR पोस्टर प्रिंट या डिस्प्ले करें।', 'पोस्टर काउंटर पर लगाएँ। बस।'],
       cards: [
-        { icon: 'book', title: 'प्रोडक्ट गाइड', text: 'इंस्टॉल, रोज़ का उपयोग, प्लान, UPI भुगतान और ग्राहक का तरीका।', path: 'docs/02-product-guide.md' },
+        { icon: 'book', title: 'प्रोडक्ट गाइड', text: 'दुकान रजिस्ट्रेशन, QR सेटअप, ऑर्डर कतार और ग्राहक अपलोड प्रक्रिया।', path: 'docs/02-product-guide.md' },
         { icon: 'shield', title: 'आर्किटेक्चर और सुरक्षा', text: 'सिस्टम डिज़ाइन, प्रिंट जॉब का सफ़र और सुरक्षा मॉडल।', path: 'docs/03-architecture-and-security.md' },
         { icon: 'monitor', title: 'डिप्लॉयमेंट गाइड', text: 'अपने Supabase अकाउंट पर क्लाउड सेवा चलाने की जानकारी।', path: 'docs/NETLIFY-DEPLOYMENT.md' },
         { icon: 'users', title: 'समस्या और बाज़ार', text: 'QR से डॉक्यूमेंट लेने का तरीका व्यस्त प्रिंट काउंटर की कैसे मदद करता है।', path: 'docs/01-problem-and-market.md' },
@@ -575,7 +575,7 @@ const hi: SiteContent = {
     features: { title: `फ़ीचर · ${brand.name}`, description: 'दुकान-विशिष्ट QR अपलोड, ब्राउज़र ऑर्डर कतार, निजी डॉक्यूमेंट स्टोरेज, retention नियंत्रण और हिंदी/अंग्रेज़ी ग्राहक पेज।' },
     'how-it-works': { title: `कैसे काम करता है · ${brand.name}`, description: 'दुकान बनाएँ, QR कोड साझा करें और ब्राउज़र डैशबोर्ड में ग्राहक डॉक्यूमेंट प्राप्त करें।' },
     pricing: { title: `कीमत · ${brand.name}`, description: `क्लाउड आधारित शॉप ऑर्डर मैनेजमेंट, ग्राहक QR अपलोड, निजी डॉक्यूमेंट स्टोरेज और ब्राउज़र डैशबोर्ड।` },
-    download: { title: `Windows के लिए शॉप डैशबोर्ड खोलें`, description: 'प्रिंट दुकानों के लिए मुफ़्त Windows 10/11 ऐप। लगभग 17 MB, एडमिन अनुमति नहीं, मैन्युअल प्रिंटिंग शामिल।' },
+    download: { title: 'शॉप डैशबोर्ड', description: 'दुकानदारों और ग्राहकों के लिए क्लाउड-आधारित प्रिंट ऑर्डर प्रबंधन।' },
     security: { title: `सुरक्षा और निजता · ${brand.name}`, description: 'निजी स्टोरेज, अपने आप मिटना, सर्वर पर जाँच और ओपन-सोर्स कोड।' },
     docs: { title: `डॉक्स · ${brand.name}`, description: 'प्रोडक्ट गाइड, आर्किटेक्चर, सुरक्षा मॉडल और खुद होस्ट करने के डॉक्स।' },
     notFound: { title: `पेज नहीं मिला · ${brand.name}`, description: 'यह पेज मौजूद नहीं है।' },
