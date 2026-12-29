@@ -57,7 +57,8 @@ A cloud-only, multi-shop SaaS platform for print shops, photocopy shops, cyber c
 - Shop-level storage paths and strict tenant isolation.
 - Supabase Row Level Security (RLS) on every tenant-owned table.
 - Never expose the Supabase service-role key in browser code.
-- Atomic server-side token generation; never generate queue tokens solely in the browser.
+- Atomic server-side 3-digit token generation, unique per shop and India business day (001–999); never generate queue tokens solely in the browser.
+- Database-enforced 10/30/60-minute retention for new orders; expiry is calculated from the database clock.
 - Do not log customer document names or document contents unnecessarily.
 
 ## Initial data model to design and validate
@@ -102,7 +103,8 @@ The existing PrintMonk schema uses `shops` and `print_jobs`. We must inspect all
 - Customers can upload valid files and obtain a queue token.
 - Orders appear only in the correct shop dashboard.
 - A shopkeeper can open/download and manually print documents.
-- Tokens cannot collide for the same shop/day.
+- Tokens cannot collide for the same shop/day and stop safely at 999.
+- Each order supports up to three valid files, each within 15 MB.
 - Expired documents become inaccessible and are permanently removed.
 - One shop cannot read, update or download another shop's records/documents.
 - The platform administrator can manage shops.
