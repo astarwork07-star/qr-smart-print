@@ -9,6 +9,14 @@ export const MAX_SOURCE_FILES = 3
 export const MAX_SOURCE_FILE_BYTES = 15 * 1024 * 1024
 export const ACCEPT = 'application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png'
 
+export function validateFileSelection(files: readonly File[], existingCount = 0): void {
+  if (existingCount + files.length > MAX_SOURCE_FILES) {
+    throw new Error(`Choose no more than ${MAX_SOURCE_FILES} files per order.`)
+  }
+  const oversized = files.find(file => file.size > MAX_SOURCE_FILE_BYTES)
+  if (oversized) throw new Error(`${oversized.name}: each file must be 15 MB or smaller.`)
+}
+
 export async function readFileAsItem(file: File): Promise<SourceItem> {
   if (file.size > MAX_SOURCE_FILE_BYTES) {
     throw new Error(`${file.name}: each file must be 15 MB or smaller`)
