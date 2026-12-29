@@ -57,11 +57,11 @@ describe('anonymous visitors (customers)', () => {
   })
 
   it('sees a job only with its exact secret token', async () => {
-    expect(await db.as(ANON, `select * from public.job_status_public($1, $2)`, [JOB_A, TOKEN_A])).toHaveLength(1)
-    expect(await db.as(ANON, `select * from public.job_status_public($1, $2)`, [JOB_A, TOKEN_A + 'x'])).toHaveLength(0)
-    expect(await db.as(ANON, `select * from public.job_status_public($1, $2)`, [JOB_B, TOKEN_A])).toHaveLength(0)
-    expect(await db.as(ANON, `select * from public.job_status_public($1, $2)`, [JOB_A, 'short'])).toHaveLength(0)
-    expect(await db.as(ANON, `select * from public.job_status_public($1, null)`, [JOB_A])).toHaveLength(0)
+    expect(await db.as(ANON, `select * from public.job_status_public_v2($1, $2)`, [JOB_A, TOKEN_A])).toHaveLength(1)
+    expect(await db.as(ANON, `select * from public.job_status_public_v2($1, $2)`, [JOB_A, TOKEN_A + 'x'])).toHaveLength(0)
+    expect(await db.as(ANON, `select * from public.job_status_public_v2($1, $2)`, [JOB_B, TOKEN_A])).toHaveLength(0)
+    expect(await db.as(ANON, `select * from public.job_status_public_v2($1, $2)`, [JOB_A, 'short'])).toHaveLength(0)
+    expect(await db.as(ANON, `select * from public.job_status_public_v2($1, null)`, [JOB_A])).toHaveLength(0)
   })
 
   it.each([
