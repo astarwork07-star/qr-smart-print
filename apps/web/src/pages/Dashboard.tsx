@@ -4,6 +4,7 @@ import { slugifyShopId } from '@rules'
 import { ownerClient, ownerConfigError } from '../lib/ownerClient'
 import { usePageMeta } from '../lib/meta'
 import { shopCustomerUrl, shopPosterHtml, shopQrFallbackImageUrl, shopQrImageUrl } from '../lib/shopQr'
+import DocumentEditor from '../components/DocumentEditor'
 
 type Shop = {
   id: string
@@ -55,6 +56,8 @@ export default function Dashboard() {
   const [shop, setShop] = useState<Shop | null>(null)
   const [shopReady, setShopReady] = useState(false)
   const [jobs, setJobs] = useState<Job[]>([])
+  const [editingJob, setEditingJob] = useState<Job | null>(null)
+  const [editingBytes, setEditingBytes] = useState<Uint8Array | null>(null)
   const [filter, setFilter] = useState('active')
   const [sort, setSort] = useState<'newest' | 'oldest'>('newest')
   const [soundEnabled, setSoundEnabled] = useState(false)
@@ -284,6 +287,43 @@ export default function Dashboard() {
     }
   }
 
+  async function editDocument(job: Job) {
+    setBusy(true)
+    setError('')
+    setMessage('')
+    try {
+      const { data, error: storageError } = await ownerClient.storage.from('jobs').createSignedUrl(job.storage_path, 60)
+      if (storageError) throw storageError
+      const response = await fetch(data.signedUrl)
+      if (!response.ok) throw new Error('Could not download the original document.')
+      const bytes = new Uint8Array(await response.arrayBuffer())
+      if (bytes.byteLength > 25 * 1024 * 1024) throw new Error('This document is over the 25 MB editing limit.')
+      setEditingJob(job)
+      setEditingBytes(bytes)
+    } catch (e) {
+      setError('Could not open the editor: ' + readableError(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function downloadEditedDocument(bytes: Uint8Array, job: Job) {
+    const copy = new Uint8Array(bytes.byteLength)
+    copy.set(bytes)
+    const blob = new Blob([copy.buffer], { type: 'application/pdf' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = job.file_name.replace(/\.pdf$/i, '') + '-edited.pdf'
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    setMessage('Edited PDF downloaded. Print this edited copy for the customer.')
+    setEditingBytes(null)
+    setEditingJob(null)
+  }
+
   async function openDocument(job: Job) {
     setError('')
     // Open the tab synchronously inside the click handler to avoid popup blockers.
@@ -491,6 +531,7 @@ export default function Dashboard() {
               <div className="owner-order-top"><div><strong>{job.customer_name}</strong><p>{job.file_name}</p></div><span className={`owner-status ${job.status}`}>{job.status}</span></div>
               <div className="owner-order-meta"><span>{job.copies} copies</span><span>{job.color ? 'Colour' : 'B&W'}</span><span>{job.paper}</span><span>{job.duplex ? 'Double-sided' : 'Single-sided'}</span><span>{formatTime(job.created_at)}</span></div>
               <div className="owner-order-actions">
+                <button className="owner-secondary" disabled={busy || Date.parse(job.expires_at) <= Date.now() || ['rejected', 'expired'].includes(job.status)} onClick={() => void editDocument(job)}>Edit PDF / photos</button>
                 <button className="owner-secondary" disabled={busy || Date.parse(job.expires_at) <= Date.now() || ['rejected', 'expired'].includes(job.status)} onClick={() => openDocument(job)}>Open document</button>
                 {job.status === 'pending' && <button className="owner-primary small" disabled={busy} onClick={() => changeStatus(job, 'printing')}>Mark printing</button>}
                 {job.status === 'printing' && <button className="owner-primary small" disabled={busy} onClick={() => changeStatus(job, 'printed')}>Mark done</button>}
@@ -502,6 +543,7 @@ export default function Dashboard() {
         </div>
       )}
       <p className="owner-footnote">Your shop link and QR poster are ready to share with customers.</p>
+      {editingJob && editingBytes && <DocumentEditor bytes={editingBytes} fileName={editingJob.file_name} onClose={() => { setEditingBytes(null); setEditingJob(null) }} onSave={(edited) => downloadEditedDocument(edited, editingJob)} />}
     </section>
   )
 }
