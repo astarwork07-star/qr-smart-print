@@ -11,7 +11,7 @@ export const brand = {
   /** The shop counter app. */
   deskName: 'QR SMART PRINT Dashboard',
   tagline: 'Your shop. Your print queue. Online.',
-  taglineHi: 'स्कैन करें। अपलोड करें। प्रिंट करें।',
+  taglineHi: 'आपकी दुकान। आपकी प्रिंट कतार। ऑनलाइन।',
   /** Shown where existing users may look for the old name. */
   formerName: 'PrintMonk (upstream foundation)',
   colors: {
@@ -23,7 +23,7 @@ export const brand = {
     /** Text-safe success colour on white (WCAG AA); #10B981 is for fills. */
     successText: '#047857',
   },
-  supportEmail: 'support@amanxthink11.com',
+  supportEmail: 'support@qrsmartprint.invalid',
 } as const
 
 export const stable = {
