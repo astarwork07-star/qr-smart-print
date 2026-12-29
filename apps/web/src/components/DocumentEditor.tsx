@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { degrees, PDFDocument } from 'pdf-lib'
 
 type PageEdit = { id: number; rotation: number; crop: number }
@@ -20,7 +20,7 @@ export default function DocumentEditor({
   const [error, setError] = useState('')
   const [ready, setReady] = useState(false)
 
-  useMemo(() => {
+  useEffect(() => {
     let alive = true
     PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false })
       .then(doc => {
