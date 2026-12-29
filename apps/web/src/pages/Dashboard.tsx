@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 import { slugifyShopId } from '@rules'
 import { ownerClient, ownerConfigError } from '../lib/ownerClient'
+import { usePageMeta } from '../lib/meta'
 
 type Shop = {
   id: string
@@ -37,6 +38,7 @@ function formatTime(value: string) {
 }
 
 export default function Dashboard() {
+  usePageMeta({ title: 'Shop dashboard · QR SMART PRINT', description: 'Private shopkeeper workspace for managing print orders.', path: '/dashboard', lang: 'en', noindex: true })
   const [session, setSession] = useState<Session | null>(null)
   const [user, setUser] = useState<User | null>(null)
   const [authReady, setAuthReady] = useState(false)
@@ -190,11 +192,14 @@ export default function Dashboard() {
 
   async function openDocument(job: Job) {
     setError('')
+    // Open the tab synchronously inside the click handler to avoid popup blockers.
+    const tab = window.open('about:blank', '_blank')
     try {
       const { data, error: storageError } = await ownerClient.storage.from('jobs').createSignedUrl(job.storage_path, 60)
       if (storageError) throw storageError
-      window.open(data.signedUrl, '_blank', 'noopener,noreferrer')
+      if (tab) { tab.opener = null; tab.location.href = data.signedUrl }
     } catch (e) {
+      tab?.close()
       setError(`Could not open this document: ${readableError(e)}`)
     }
   }
