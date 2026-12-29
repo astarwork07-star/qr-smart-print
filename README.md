@@ -41,7 +41,7 @@ We are targeting a ₹0 software budget and free tiers. Hosting and database fre
 - The no-payment/no-quota cleanup is committed and deployed to the development backend. Supabase migration `20261229115547` is applied; public price/UPI/payment values are redacted, and customer payment-claim plus plan/quota RPC access is revoked.
 - Updated Edge Functions are active: `create-job` v3, `submit-job` v2 and `platform-admin` v2; `cleanup` v1 remains active.
 - Platform administrator allow-list currently has no configured account. Bootstrap must be completed before the admin panel can be used.
-- Latest GitHub CI passed: 280 tests across 19 files, production web build, TypeScript checks, PWA ZIP packaging/upload and the legacy Rust test job.
+- Latest GitHub CI passed: 280 tests across 19 files, production web build, TypeScript checks, PWA ZIP packaging/upload.
 - Production is untouched: no merge to `master`, no production release and no production DNS change.
 
 ## Next development order
