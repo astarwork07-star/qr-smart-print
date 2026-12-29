@@ -133,3 +133,30 @@ describe('document retention', () => {
     expect(duplicate.error).toMatch(/duplicate key|unique constraint/i)
   })
 })
+
+describe('owner order deletion policy', () => {
+  it('lets an owner delete their own job but not another shop owner\'s job', async () => {
+    const ownId = '20000000-0000-4000-8000-000000000201'
+    const otherId = '20000000-0000-4000-8000-000000000202'
+    await db.as(SERVICE,
+      `insert into public.print_jobs (id, shop_id, customer_name, file_name, storage_path, status, status_token_hash)
+       values ($1::uuid, 'token-shop-a', 'Owner A', 'a.pdf', 'token-shop-a/' || $1 || '.pdf', 'pending', 'hash'),
+              ($2::uuid, 'token-shop-b', 'Owner B', 'b.pdf', 'token-shop-b/' || $2 || '.pdf', 'pending', 'hash')`,
+      [ownId, otherId],
+    )
+
+    const ownDelete = await db.as<{ id: string }>(
+      user(A),
+      `delete from public.print_jobs where id = $1::uuid returning id`,
+      [ownId],
+    )
+    const crossShopDelete = await db.as<{ id: string }>(
+      user(A),
+      `delete from public.print_jobs where id = $1::uuid returning id`,
+      [otherId],
+    )
+    expect(ownDelete).toHaveLength(1)
+    expect(crossShopDelete).toHaveLength(0)
+    await db.as(user(B), `delete from public.print_jobs where id = $1::uuid`, [otherId])
+  })
+})
