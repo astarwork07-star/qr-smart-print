@@ -1,0 +1,118 @@
+# QR SMART PRINT
+
+A cloud-only, multi-shop SaaS platform for print shops, photocopy shops, cyber cafés, CSC centres and stationery shops.
+
+**Product direction:** customers scan a shop-specific QR code, upload documents and select print options. Shopkeepers manage the live queue in a browser dashboard, download documents and print manually using their existing printers.
+
+## Confirmed product decisions
+
+- Cloud-only web application. No Windows desktop companion and no automatic printer integration.
+- Shopkeepers register and manage their own shop accounts.
+- Each shop receives an isolated customer upload URL and QR code.
+- Customers do not need an account.
+- Frontend: React + Vite (reusing the PrintMonk web foundation).
+- Backend: Supabase Auth, PostgreSQL, Storage, Realtime and Edge Functions.
+- Deployment: Vercel.
+- Source control: GitHub.
+- Start on free tiers; no paid APIs or upgrades without explicit approval.
+- Keep the upstream MIT licence and copyright notices when reusing PrintMonk code.
+
+## Customer portal
+
+- Access through a unique shop URL / QR code.
+- Accept PDF, JPG and PNG.
+- 1–3 files per order, maximum 15 MB per file.
+- Print choices: copies (default 1), B&W/colour, A4/Legal, single/double-sided.
+- Optional note.
+- Select automatic document retention: 10 minutes, 30 minutes (default), or 1 hour.
+- Generate a short 3-digit shop queue token.
+- Show live status: pending, printing, done or rejected, plus expiry countdown.
+- Customer journey: scan → upload → select options → submit → follow token/status → collect prints.
+
+## Shopkeeper dashboard
+
+- Overview: today's orders, pending, printing, completed, rejected/expired and recent activity.
+- Live order queue with token, file details, options, notes, expiry and submission time.
+- Actions: open/download document, mark printing, mark done, reject and delete immediately.
+- Filters and sorting; new-order sound with mute control.
+- Shop profile, logo/contact details and accepting-orders toggle.
+- Shop-specific URL, QR code and printable A4 QR poster.
+- Browser-based manual printing only.
+
+## Multi-shop SaaS and administration
+
+- Email/password registration and email verification.
+- Shop profile creation, unique shop ID and QR route.
+- Each shop can access only its own orders and files.
+- Monthly usage tracking and plan limits.
+- Platform owner admin panel: list/search shops, activate/suspend accounts, inspect usage and manage plans.
+- Subscription payments are deferred until the core product is stable.
+
+## Security and privacy requirements
+
+- Private Supabase Storage bucket; never make customer documents public.
+- Short-lived signed download URLs.
+- Server-side validation of file type, actual content, file size and retention.
+- Enforce expiry before issuing document access; cleanup permanently removes expired files.
+- Shop-level storage paths and strict tenant isolation.
+- Supabase Row Level Security (RLS) on every tenant-owned table.
+- Never expose the Supabase service-role key in browser code.
+- Atomic server-side token generation; never generate queue tokens solely in the browser.
+- Do not log customer document names or document contents unnecessarily.
+
+## Initial data model to design and validate
+
+- `profiles`: authenticated account profile.
+- `shops`: shop identity, owner, profile and status.
+- `shop_members`: shop membership (kept minimal for first release).
+- `jobs`: queue/order metadata and status.
+- `job_files`: metadata for each file in an order.
+- `daily_counters`: atomic per-shop daily token counter.
+- `plans`: free and paid plan definitions.
+- `subscriptions`: later subscription state and provider references.
+
+The existing PrintMonk schema uses `shops` and `print_jobs`. We must inspect all dependencies and implement an additive, tested migration strategy rather than blindly replacing or renaming those tables.
+
+## Explicitly out of scope for the first release
+
+- Automatic printer control or desktop companion.
+- Customer payment gateway.
+- PDF page counting and automatic print pricing.
+- Customer accounts.
+- AI document processing.
+- Native mobile applications.
+- Multi-branch and complex staff management.
+
+## Delivery phases
+
+1. **Baseline and architecture audit:** verify fork, licence, routes, dependencies, data model, RLS, functions and web deployment. Identify all desktop-only coupling.
+2. **Cloud-only foundation:** keep the web portal; create a clean browser shop dashboard and route structure; remove desktop runtime requirements only after checking shared dependencies.
+3. **Supabase SaaS foundation:** profiles, shop onboarding, memberships, RLS, private Storage and environment configuration.
+4. **Customer upload:** shop QR routing, multi-file upload, print settings, notes, retention choice and submission.
+5. **Queue and dashboard:** atomic daily 3-digit tokens, Realtime queue, browser document access and manual status actions.
+6. **Privacy and cleanup:** enforce 10/30/60-minute retention and verified permanent deletion.
+7. **Platform admin:** shop management, suspension, analytics and usage limits.
+8. **Release hardening:** tenant-isolation tests, upload/expiry tests, accessibility, error handling and Vercel production deployment.
+9. **Billing later:** add subscriptions only after core workflow and security are validated.
+
+## First-release acceptance criteria
+
+- A new shop can register and create its own shop without manual SQL intervention.
+- Every shop has a unique QR code and upload URL.
+- Customers can upload valid files and obtain a queue token.
+- Orders appear only in the correct shop dashboard.
+- A shopkeeper can open/download and manually print documents.
+- Tokens cannot collide for the same shop/day.
+- Expired documents become inaccessible and are permanently removed.
+- One shop cannot read, update or download another shop's records/documents.
+- The platform administrator can manage shops.
+- Production deployment passes a documented end-to-end test.
+
+## Development safety rules
+
+- Work on `qr-smart-print-dev`, not directly on `master`.
+- Preserve the upstream MIT licence and copyright.
+- Keep the original PrintMonk baseline intact for comparison.
+- Never deploy schema changes to production before reviewing the migration and RLS policies.
+- Never commit `.env`, private keys, service-role credentials or customer documents.
+- Start with free tiers and disclose relevant quotas/limitations.
