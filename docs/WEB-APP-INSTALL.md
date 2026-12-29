@@ -2,6 +2,10 @@
 
 QR SMART PRINT is a cloud web application delivered as an installable Progressive Web App (PWA). It is not a separate Android APK or Windows EXE. Both platforms use the same hosted application and Supabase backend.
 
+## Current hosted preview
+
+Open the development preview at https://qr-smart-print-app.netlify.app/. This is a testing deployment, not the production release.
+
 ## Android
 
 1. Open the deployed QR SMART PRINT HTTPS website in Google Chrome.
