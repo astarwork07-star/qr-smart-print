@@ -50,9 +50,15 @@ describe('anonymous visitors (customers)', () => {
     expect(rows).toHaveLength(1)
     expect(Object.keys(rows[0]).sort()).toEqual(
       [
-        'accepting_jobs', 'id', 'is_live', 'name',
+        'accepting_jobs', 'id', 'is_live', 'name', 'price_bw_duplex_paise', 'price_bw_paise',
+        'price_color_duplex_paise', 'price_color_paise', 'price_legal_extra_paise', 'price_letter_extra_paise', 'upi_enabled',
       ].sort(),
     )
+    expect(rows[0]).toMatchObject({
+      price_bw_paise: null, price_color_paise: null, upi_enabled: false,
+      price_bw_duplex_paise: null, price_color_duplex_paise: null,
+      price_letter_extra_paise: null, price_legal_extra_paise: null,
+    })
   })
 
   it('sees a job only with its exact secret token', async () => {
