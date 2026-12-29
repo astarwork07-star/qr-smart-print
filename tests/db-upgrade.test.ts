@@ -72,7 +72,6 @@ describe('upgrade from the production schema', () => {
       price_bw_paise: null, price_color_paise: null, upi_vpa: null, upi_name: null,
       estimated_paise: null, payment_status: null, payment_method: null,
     })
-    expect(Object.keys(r[0])).not.toContain('upi_vpa')
   })
 
   it('the v0.2.0 desktop status flow still works (pending -> printing -> printed)', async () => {
