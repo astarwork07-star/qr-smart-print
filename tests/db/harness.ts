@@ -39,10 +39,10 @@ export class TestDb {
         // Vault-backed SQL function and grants testable via supabaseStub.sql,
         // but omit only the external scheduler/HTTP extension statements.
         sql = sql
-          .replace(/^create extension if not exists pg_cron;\\s*$/gm, '')
-          .replace(/^create extension if not exists pg_net with schema extensions;\\s*$/gm, '')
-          .replace(/^select cron\\.unschedule[\\s\\S]*?;\\s*/gm, '')
-          .replace(/^select cron\\.schedule\\([\\s\\S]*?^\\);\\s*/gm, '')
+          .replace(/^create extension if not exists pg_cron;\s*$/gm, '')
+          .replace(/^create extension if not exists pg_net with schema extensions;\s*$/gm, '')
+          .replace(/^select cron\.unschedule[\s\S]*?;\s*/gm, '')
+          .replace(/^select cron\.schedule\([\s\S]*?^\);\s*/gm, '')
         await this.pg.exec(sql)
         applied.push(version)
       } catch (e) {
