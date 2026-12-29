@@ -63,9 +63,11 @@ export default function SiteFooter({ c, minimal }: { c: SiteContent; minimal?: b
             <span>{brand.name}</span>
           </Link>
           <p>{c.footer.blurb}</p>
-          <p>
-            <a href={`mailto:${site.email}`}>{site.email}</a>
-          </p>
+          {site.email && !site.email.endsWith('.invalid') && (
+            <p>
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+            </p>
+          )}
         </div>
         {columns.map(col => (
           <nav key={col.title} aria-label={col.title} className="footer-col">
