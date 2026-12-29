@@ -44,7 +44,7 @@ begin
 
   insert into public.daily_counters (shop_id, queue_day, last_value)
   values (p_shop_id, v_day, 1)
-  on conflict (shop_id, queue_day) do update
+  on conflict on constraint daily_counters_pkey do update
     set last_value = public.daily_counters.last_value + 1
     where public.daily_counters.last_value < 999
   returning public.daily_counters.last_value into v_value;
