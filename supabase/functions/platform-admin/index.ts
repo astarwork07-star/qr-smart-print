@@ -37,40 +37,6 @@ function adminClient(): SupabaseClient {
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
 }
 
-async function removeStoragePrefix(admin: SupabaseClient, prefix: string, depth = 0): Promise<number> {
-  if (depth > 8) throw new Error('Storage folder nesting is too deep')
-  let removed = 0
-
-  // Read from offset zero because each successful removal changes the list.
-  for (let batch = 0; batch < 100; batch++) {
-    const { data, error } = await admin.storage.from('jobs').list(prefix, {
-      limit: 100,
-      offset: 0,
-      sortBy: { column: 'name', order: 'asc' },
-    })
-    if (error) throw new Error('Could not list shop documents')
-    const entries = data ?? []
-    if (entries.length === 0) return removed
-
-    const folders = entries.filter(entry => !entry.id && typeof entry.name === 'string')
-    for (const folder of folders) {
-      removed += await removeStoragePrefix(admin, `${prefix}/${folder.name}`, depth + 1)
-    }
-
-    const paths = entries
-      .filter(entry => Boolean(entry.id) && typeof entry.name === 'string')
-      .map(entry => `${prefix}/${entry.name}`)
-    if (paths.length > 0) {
-      const { error: removeError } = await admin.storage.from('jobs').remove(paths)
-      if (removeError) throw new Error('Could not remove all shop documents')
-      removed += paths.length
-    } else if (folders.length === 0) {
-      throw new Error('Storage listing contained an unsupported entry')
-    }
-  }
-
-  throw new Error('Shop storage cleanup exceeded the safety limit')
-}
 
 async function handle(req: Request, cors: Record<string, string>): Promise<Response> {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
@@ -143,58 +109,6 @@ async function handle(req: Request, cors: Record<string, string>): Promise<Respo
     return json(200, { shop: data }, cors)
   }
 
-  if (body.action === 'delete_shop') {
-    if (typeof body.shopId !== 'string' || !SHOP_ID.test(body.shopId)) {
-      return errorResponse(400, 'Invalid shop', cors)
-    }
-    if (body.confirmShopId !== body.shopId) {
-      return errorResponse(400, 'Shop ID confirmation did not match', cors)
-    }
-
-    const { data: shop, error: shopError } = await admin
-      .from('shops')
-      .select('id,name,suspended_at')
-      .eq('id', body.shopId)
-      .maybeSingle()
-    if (shopError) return errorResponse(500, 'Could not load shop', cors)
-    if (!shop) return errorResponse(404, 'Shop not found', cors)
-    if (!shop.suspended_at) return errorResponse(409, 'Suspend this shop before permanently deleting it', cors)
-
-    // If storage removal fails, leave the suspended shop and database records
-    // intact so the administrator can safely retry.
-    let removedObjects: number
-    try {
-      removedObjects = await removeStoragePrefix(admin, shop.id)
-    } catch (error) {
-      console.error(JSON.stringify({ event: 'shop.delete_storage_failed', shop_id: shop.id, error: String(error) }))
-      return errorResponse(502, 'Shop documents could not be fully removed. The shop remains suspended; please retry.', cors)
-    }
-
-    // billing_events uses ON DELETE SET NULL, so remove its shop-specific rows.
-    const { error: billingError } = await admin
-      .from('billing_events')
-      .delete()
-      .eq('shop_id', shop.id)
-    if (billingError) return errorResponse(500, 'Documents were removed, but shop records could not be deleted. Please retry.', cors)
-
-    // Foreign keys cascade to print_jobs, daily_counters and shop_daily_totals.
-    // The owner's auth.users record is deliberately preserved.
-    const { data: deleted, error: deleteError } = await admin
-      .from('shops')
-      .delete()
-      .eq('id', shop.id)
-      .select('id,name')
-      .maybeSingle()
-    if (deleteError) return errorResponse(500, 'Documents were removed, but shop records could not be deleted. Please retry.', cors)
-    if (!deleted) return errorResponse(404, 'Shop no longer exists', cors)
-
-    console.info(JSON.stringify({ event: 'shop.deleted', shop_id: shop.id, storage_objects_removed: removedObjects }))
-    return json(200, {
-      shop: deleted,
-      storage_objects_removed: removedObjects,
-      owner_account_preserved: true,
-    }, cors)
-  }
 
   return errorResponse(400, 'Unsupported action', cors)
 }
