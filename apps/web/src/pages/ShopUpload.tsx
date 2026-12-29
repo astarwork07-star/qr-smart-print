@@ -15,7 +15,7 @@ import {
 } from '@rules'
 import { navigate } from '../lib/router'
 import { getShop, submitPrintJob, type PublicShop } from '../lib/api'
-import { ACCEPT, formatBytes, readFileAsItem } from '../lib/files'
+import { ACCEPT, formatBytes, MAX_SOURCE_FILE_BYTES, MAX_SOURCE_FILES, readFileAsItem } from '../lib/files'
 import type { T } from '../lib/i18n'
 import type { BuiltPdf, SourceItem } from '../lib/pdf'
 import { jobLink, rememberJob, saveName, savedName } from '../lib/storage'
@@ -81,7 +81,15 @@ export default function ShopUpload({ shopId, t }: { shopId: string; t: T }) {
     if (!files || files.length === 0) return
     setError(null)
     try {
-      const picked = await Promise.all(Array.from(files).map(readFileAsItem))
+      const incoming = Array.from(files)
+      if (items.length + incoming.length > MAX_SOURCE_FILES) {
+        throw new Error(`Choose no more than ${MAX_SOURCE_FILES} files per order.`)
+      }
+      const oversized = incoming.find(file => file.size > MAX_SOURCE_FILE_BYTES)
+      if (oversized) {
+        throw new Error(`${oversized.name}: each file must be 15 MB or smaller.`)
+      }
+      const picked = await Promise.all(incoming.map(readFileAsItem))
       setItems(prev => [...prev, ...picked])
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
@@ -176,6 +184,7 @@ export default function ShopUpload({ shopId, t }: { shopId: string; t: T }) {
               <button type="button" className="dropzone" onClick={() => fileInput.current?.click()} disabled={busy}>
                 <strong>{t('chooseFiles')}</strong>
                 <span className="muted small">{t('chooseHint')}</span>
+                <span className="muted small">Up to 3 files · PDF/JPG/PNG · 15 MB each</span>
               </button>
             ) : (
               <div className="stack-sm">
@@ -188,7 +197,7 @@ export default function ShopUpload({ shopId, t }: { shopId: string; t: T }) {
                   ))}
                 </ul>
                 <div className="row">
-                  <button type="button" className="secondary" onClick={() => fileInput.current?.click()} disabled={busy}>
+                  <button type="button" className="secondary" onClick={() => fileInput.current?.click()} disabled={busy || items.length >= MAX_SOURCE_FILES}>
                     {t('addMore')}
                   </button>
                   <button type="button" className="link-button" onClick={() => setItems([])} disabled={busy}>
