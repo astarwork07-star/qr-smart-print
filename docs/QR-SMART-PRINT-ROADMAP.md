@@ -9,6 +9,7 @@ A cloud-only, multi-shop SaaS platform for print shops, photocopy shops, cyber c
 - A restricted platform administration route and server-side allow-list are implemented. The first administrator still requires explicit allow-list bootstrap; see [Platform admin setup](PLATFORM-ADMIN-SETUP.md).
 - Shop suspension blocks new customer orders without deleting shop data or changing the owner's accepting-orders preference.
 - QR PNG generation currently uses the free QR Server image endpoint and sends it only the public shop URL.
+- Marketing pages and SEO metadata have been rewritten for the cloud-only browser product; outdated Windows installer, silent/automatic printing, UPI payment and old Vercel-domain claims were removed.
 
 **Product direction:** customers scan a shop-specific QR code, upload documents and select print options. Shopkeepers manage the live queue in a browser dashboard, download documents and print manually using their existing printers.
 
