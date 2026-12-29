@@ -14,6 +14,7 @@ import {
   type PrintOptions,
 } from '@rules'
 import { navigate } from '../lib/router'
+import DocumentEditor from '../components/DocumentEditor'
 import { getShop, submitPrintJob, type PublicShop } from '../lib/api'
 import { ACCEPT, formatBytes, MAX_SOURCE_FILES, readFileAsItem, validateFileSelection } from '../lib/files'
 import type { T } from '../lib/i18n'
@@ -28,6 +29,7 @@ export default function ShopUpload({ shopId, t }: { shopId: string; t: T }) {
   const [name, setName] = useState(savedName)
   const [items, setItems] = useState<SourceItem[]>([])
   const [built, setBuilt] = useState<BuiltPdf | null>(null)
+  const [editorOpen, setEditorOpen] = useState(false)
   const [building, setBuilding] = useState(false)
   const [options, setOptions] = useState<PrintOptions>({ ...DEFAULT_OPTIONS })
   const [retentionMinutes, setRetentionMinutes] = useState<10 | 30 | 60>(30)
@@ -204,6 +206,7 @@ export default function ShopUpload({ shopId, t }: { shopId: string; t: T }) {
                       {built.pageCount} {built.pageCount === 1 ? t('page') : t('pages')}
                     </strong>
                   ) : null}
+                  {built && !building && <button type="button" className="secondary" onClick={() => setEditorOpen(true)} disabled={busy}>Edit PDF / photos</button>}
                 </div>
               </div>
             )}
@@ -316,6 +319,15 @@ export default function ShopUpload({ shopId, t }: { shopId: string; t: T }) {
           <p className="muted small center">{t('privacy')}</p>
         </>
       )}
+      {editorOpen && built && <DocumentEditor bytes={built.bytes} fileName={built.fileName} onClose={() => setEditorOpen(false)} onSave={(edited, pageCount) => {
+        if (edited.byteLength > MAX_UPLOAD_BYTES) { setError('Edited PDF is over the 25 MB upload limit. Remove pages or reduce the source files.'); return }
+        if (pageCount > MAX_PAGES) { setError(`Edited PDF is over the ${MAX_PAGES}-page limit.`); return }
+        setBuilt(current => current ? { ...current, bytes: edited, pageCount } : current)
+        setRangeMode('all')
+        setRangeText('')
+        setEditorOpen(false)
+        setError(null)
+      }} />}
     </form>
   )
 }
