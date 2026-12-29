@@ -3,7 +3,7 @@
 // - No testimonials, customer counts or other statistics.
 // Prices and limits come from @rules so they can never drift from the backend.
 import { brand } from '@brand'
-import { formatMoney, MAX_COPIES, MAX_PAGES, PLAN_LIMITS, PRO_PRICE_PAISE } from '@rules'
+import { MAX_COPIES } from '@rules'
 import type { Lang } from '../lib/i18n'
 import type { MarketingPage, UseCaseSlug } from '../lib/routes'
 
@@ -24,9 +24,6 @@ export interface UseCase {
 }
 export interface Plan { name: string; price: string; period?: string; note?: string; features: string[]; featured?: boolean }
 
-const monthly = formatMoney(PRO_PRICE_PAISE.monthly)
-const yearly = formatMoney(PRO_PRICE_PAISE.yearly)
-const proLimit = PLAN_LIMITS.pro.toLocaleString('en-IN')
 
 const en = {
   nav: {
@@ -74,7 +71,7 @@ const en = {
       { icon: 'bolt', title: 'Instant queue', text: 'New customer orders appear in your browser dashboard, with optional sound alerts.' },
       { icon: 'printer', title: 'Manual printing', text: 'Open or download the customer document, review the print options and print manually using your existing printer.' },
       { icon: 'shield', title: 'Private by design', text: 'Documents are stored in private cloud storage, accessible only to the relevant shop, and removed according to the selected 10, 30 or 60-minute retention period.' },
-      { icon: 'upi', title: 'Shop-specific QR and upload link', text: 'Each shop gets its own customer upload URL and QR code, which can be copied or printed as an A4 poster.' },
+      { icon: 'qr', title: 'Shop-specific QR and upload link', text: 'Each shop gets its own customer upload URL and QR code, which can be copied or printed as an A4 poster.' },
       { icon: 'globe', title: 'Hindi and English', text: 'The customer page switches between Hindi and English with one tap.' },
       { icon: 'code', title: 'Open source', text: 'MIT licensed and self-hostable. Anyone can check how customers\' documents are handled.' },
     ] as Item[],
@@ -385,7 +382,7 @@ const hi: SiteContent = {
       { icon: 'bolt', title: 'तुरंत कतार', text: 'नए ग्राहक ऑर्डर ब्राउज़र डैशबोर्ड में आते हैं; चाहें तो साउंड अलर्ट चालू करें।' },
       { icon: 'printer', title: 'मैन्युअल प्रिंटिंग', text: 'ग्राहक का डॉक्यूमेंट खोलें या डाउनलोड करें, प्रिंट विकल्प देखें और अपने मौजूदा प्रिंटर से प्रिंट करें।' },
       { icon: 'shield', title: 'शुरू से निजी', text: 'डॉक्यूमेंट निजी क्लाउड स्टोरेज में रहते हैं। सिर्फ़ संबंधित दुकान उन्हें खोल सकती है और चुनी गई 10, 30 या 60 मिनट की अवधि के बाद वे हट जाते हैं।' },
-      { icon: 'upi', title: 'दुकान का QR और अपलोड लिंक', text: 'हर दुकान को अपना ग्राहक अपलोड URL और QR कोड मिलता है, जिसे कॉपी या A4 पोस्टर के रूप में प्रिंट कर सकते हैं।' },
+      { icon: 'qr', title: 'दुकान का QR और अपलोड लिंक', text: 'हर दुकान को अपना ग्राहक अपलोड URL और QR कोड मिलता है, जिसे कॉपी या A4 पोस्टर के रूप में प्रिंट कर सकते हैं।' },
       { icon: 'globe', title: 'हिंदी और अंग्रेज़ी', text: 'ग्राहक पेज एक टैप में हिंदी और अंग्रेज़ी के बीच बदलता है।' },
       { icon: 'code', title: 'ओपन सोर्स', text: 'MIT लाइसेंस और खुद होस्ट करने लायक। कोई भी जाँच सकता है कि ग्राहकों के डॉक्यूमेंट कैसे संभाले जाते हैं।' },
     ],
