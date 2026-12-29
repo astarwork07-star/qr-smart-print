@@ -2,13 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import {
   cleanCustomerName,
   DEFAULT_OPTIONS,
-  formatMoney,
   MAX_COPIES,
   MAX_PAGES,
   MAX_UPLOAD_BYTES,
-  estimateCharge,
   PAPER_SIZES,
-  pricingFromShop,
   resolvePageRanges,
   type PaperSize,
   type PrintOptions,
@@ -136,10 +133,6 @@ export default function ShopUpload({ shopId, t }: { shopId: string; t: T }) {
   const selection = built
     ? resolvePageRanges(rangeMode === 'some' ? rangeText : null, built.pageCount)
     : null
-  const price =
-    built && selection?.ok
-      ? (estimateCharge({ ...options, pages: selection.value.count }, pricingFromShop(shop))?.total ?? null)
-      : null
   const busy = step !== null
   const set = <K extends keyof PrintOptions>(k: K, v: PrintOptions[K]) => setOptions(o => ({ ...o, [k]: v }))
 
@@ -303,13 +296,6 @@ export default function ShopUpload({ shopId, t }: { shopId: string; t: T }) {
             </div>
           )}
 
-          {price !== null && (
-            <div className="price-row">
-              <span>{t('estimate')}</span>
-              <strong>{formatMoney(price)}</strong>
-            </div>
-          )}
-          {price !== null && <p className="muted small">{t('estimateNote')}</p>}
 
           {error && <div className="notice error">{error}</div>}
 
