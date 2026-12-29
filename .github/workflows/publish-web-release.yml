@@ -16,6 +16,7 @@ jobs:
   publish-web-release:
     runs-on: ubuntu-latest
     env:
+      RELEASE_TAG: ${{ inputs.tag_name }}
       VITE_SUPABASE_URL: https://lentkerioyfmewuxdqnn.supabase.co
       VITE_SUPABASE_ANON_KEY: sb_publishable_PhKF1b4DdAHMD-pw3cit2w_Jm_oZFs-
     steps:
@@ -26,6 +27,12 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Validate release tag
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\\.[0-9]+\\.[0-9]+(-[A-Za-z0-9.-]+)?$ ]]; then
+            echo "Use a version tag such as v0.1.0-preview."
+            exit 1
+          fi
       - name: Install dependencies
         run: npm ci
       - name: Run tests
@@ -38,7 +45,7 @@ jobs:
           cp -R apps/web/dist/. package/
           cp docs/WEB-APP-INSTALL.md package/INSTALL.md
           cd package
-          zip -r ../qr-smart-print-web-${{ inputs.tag_name }}.zip .
+          zip -r "../qr-smart-print-web-${RELEASE_TAG}.zip" .
       - name: Publish GitHub prerelease
         uses: softprops/action-gh-release@v2
         with:
