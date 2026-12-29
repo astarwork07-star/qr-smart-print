@@ -1,0 +1,44 @@
+name: Web preview package
+
+on:
+  push:
+    branches: [qr-smart-print-dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-web-preview:
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: https://lentkerioyfmewuxdqnn.supabase.co
+      VITE_SUPABASE_ANON_KEY: sb_publishable_PhKF1b4DdAHMD-pw3cit2w_Jm_oZFs-
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run tests
+        run: npm test
+      - name: Build production web app
+        run: npm run build:web
+      - name: Package web preview
+        run: |
+          mkdir -p package
+          cp -R apps/web/dist/. package/
+          cp docs/WEB-APP-INSTALL.md package/INSTALL.md
+          cd package
+          zip -r ../qr-smart-print-web-preview.zip .
+      - name: Upload downloadable preview ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: qr-smart-print-web-preview
+          path: qr-smart-print-web-preview.zip
+          if-no-files-found: error
+          retention-days: 30
