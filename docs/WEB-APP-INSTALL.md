@@ -27,9 +27,9 @@ QR SMART PRINT is a cloud web application delivered as an installable Progressiv
 
 ## GitHub downloads
 
-The development branch can publish a short-lived web preview ZIP in **Actions → Web preview package → Artifacts** after its workflow completes.
+The development branch's **CI** workflow builds a downloadable web preview ZIP. After CI succeeds, open **Actions → CI → the latest successful run → Artifacts** and download `qr-smart-print-web-preview`.
 
-A versioned downloadable ZIP can be published under **Releases** by running **Actions → Publish web release → Run workflow** and entering a new tag such as `v0.1.0-preview`. The release ZIP contains the static website build and this guide; it is not a native installer. The release workflow runs tests and the production web build before creating the release.
+A versioned prerelease can be published under **Releases** by marking an approved development-branch commit with `[publish-preview]` in its commit message. The same CI run publishes a versioned prerelease only after tests, the web build and typecheck succeed. The release ZIP contains the static website build and this guide; it is not a native installer. The release workflow runs tests and the production web build before creating the release.
 
 ## Self-hosting
 
