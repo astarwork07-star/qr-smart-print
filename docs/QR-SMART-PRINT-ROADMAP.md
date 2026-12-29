@@ -11,7 +11,7 @@ A cloud-only, multi-shop SaaS platform for print shops, photocopy shops, cyber c
 - QR PNG generation currently uses the free QR Server image endpoint and sends it only the public shop URL.
 - Marketing pages and SEO metadata have been rewritten for the cloud-only browser product; outdated Windows installer, silent/automatic printing, UPI payment and old Vercel-domain claims were removed.
 - Added PWA manifest and 192/512 app icons so the hosted HTTPS website can be installed from Android Chrome and Windows Chrome/Edge; it remains one cloud web app, not separate APK/EXE builds.
-- Added GitHub Actions packaging for a downloadable web-preview ZIP and a manual workflow that can publish a versioned GitHub prerelease ZIP after tests and the production web build succeed.
+- Added GitHub Actions packaging for a downloadable web-preview ZIP and gated versioned GitHub prereleases; release publication occurs only for an explicitly marked preview commit after tests, web build and typecheck succeed.
 
 **Product direction:** customers scan a shop-specific QR code, upload documents and select print options. Shopkeepers manage the live queue in a browser dashboard, download documents and print manually using their existing printers.
 
