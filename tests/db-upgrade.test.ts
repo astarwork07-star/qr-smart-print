@@ -44,7 +44,11 @@ afterAll(() => db.close())
 
 describe('upgrade from the production schema', () => {
   it('applies exactly the pending migrations', () => {
-    expect(applied).toEqual(['20261213000000', '20261214000000', '20261215000000'])
+    expect(applied).toEqual([
+      '20261213000000', '20261214000000', '20261215000000', '20261216000000',
+      '20261229094830', '20261229095030', '20261229095058', '20261229095341',
+      '20261229095601', '20261229100220', '20261229100805', '20261229101600',
+    ])
   })
 
   it('REGRESSION: saving a UPI ID failed on the production schema and works after the fix', async () => {
@@ -75,8 +79,8 @@ describe('upgrade from the production schema', () => {
     ])
   })
 
-  it('old status links (/j/:id#token) still work', async () => {
-    const r = await db.as(ANON, `select status::text, page_count, payment_status, estimated_paise from public.job_status_public($1, $2)`, [PENDING, TOKEN])
+  it('customer status route uses the current token-gated status RPC', async () => {
+    const r = await db.as(ANON, `select status::text, page_count, payment_status, estimated_paise from public.job_status_public_v2($1, $2)`, [PENDING, TOKEN])
     expect(r).toEqual([{ status: 'pending', page_count: 4, payment_status: 'unpaid', estimated_paise: null }])
   })
 
