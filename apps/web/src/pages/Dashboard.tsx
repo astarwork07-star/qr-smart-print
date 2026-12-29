@@ -311,7 +311,7 @@ export default function Dashboard() {
         .from('shops')
         .update({ accepting_jobs: !shop.accepting_jobs })
         .eq('id', shop.id)
-        .select('id,name,accepting_jobs,created_at')
+        .select('id,name,accepting_jobs,contact_phone,address,created_at')
         .single()
       if (updateError) throw updateError
       setShop(data as Shop)
