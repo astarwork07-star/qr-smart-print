@@ -35,14 +35,21 @@ export default function PlatformAdmin() {
   const [busyShop, setBusyShop] = useState('')
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState<'all' | 'accepting' | 'suspended' | 'paused'>('all')
 
   const loadShops = useCallback(async () => {
     setLoading(true)
     setError('')
-    const { data, error: invokeError } = await ownerClient.functions.invoke<{ shops: AdminShop[] }>('platform-admin', { body: { action: 'list' } })
-    if (invokeError) setError(errorMessage(invokeError))
-    else setShops(data?.shops ?? [])
-    setLoading(false)
+    try {
+      const { data, error: invokeError } = await ownerClient.functions.invoke<{ shops: AdminShop[] }>('platform-admin', { body: { action: 'list' } })
+      if (invokeError) setError(errorMessage(invokeError))
+      else setShops(data?.shops ?? [])
+    } catch (loadError) {
+      setError(errorMessage(loadError))
+    } finally {
+      setLoading(false)
+    }
   }, [])
 
   useEffect(() => {
@@ -80,40 +87,6 @@ export default function PlatformAdmin() {
     setBusyShop('')
   }
 
-  async function deleteShop(shop: AdminShop) {
-    if (!shop.suspended_at) {
-      setError('Suspend the shop before permanently deleting it.')
-      return
-    }
-    const typedShopId = window.prompt(
-      'PERMANENT DELETION\n\nThis removes the shop, its orders, statistics and uploaded documents. The shop owner login account will remain.\n\nType this exact shop ID to continue: ' + shop.id,
-    )
-    if (typedShopId !== shop.id) {
-      if (typedShopId !== null) setError('Shop ID did not match. Nothing was deleted.')
-      return
-    }
-    if (!window.confirm('Last confirmation: permanently delete ' + shop.name + ' (' + shop.id + ')? This cannot be undone.')) return
-
-    setBusyShop(shop.id)
-    setError('')
-    setMessage('')
-    const { data, error: invokeError } = await ownerClient.functions.invoke<{
-      shop?: { id: string; name: string }
-      storage_objects_removed?: number
-    }>('platform-admin', {
-      body: { action: 'delete_shop', shopId: shop.id, confirmShopId: typedShopId },
-    })
-    if (invokeError) {
-      setError(errorMessage(invokeError))
-    } else {
-      setMessage(
-        (data?.shop?.name ?? shop.name) + ' was permanently deleted. ' +
-        (data?.storage_objects_removed ?? 0) + ' stored document(s) removed. The owner login account was preserved.',
-      )
-      await loadShops()
-    }
-    setBusyShop('')
-  }
 
   async function signOut() {
     await ownerClient.auth.signOut()
@@ -142,6 +115,16 @@ export default function PlatformAdmin() {
 
   const suspended = shops.filter(shop => Boolean(shop.suspended_at)).length
   const accepting = shops.filter(shop => !shop.suspended_at && shop.accepting_jobs).length
+  const paused = shops.filter(shop => !shop.suspended_at && !shop.accepting_jobs).length
+  const visibleShops = shops.filter(shop => {
+    const term = search.trim().toLowerCase()
+    const matchesSearch = !term || shop.name.toLowerCase().includes(term) || shop.id.toLowerCase().includes(term)
+    const matchesStatus = statusFilter === 'all' ||
+      (statusFilter === 'suspended' && Boolean(shop.suspended_at)) ||
+      (statusFilter === 'accepting' && !shop.suspended_at && shop.accepting_jobs) ||
+      (statusFilter === 'paused' && !shop.suspended_at && !shop.accepting_jobs)
+    return matchesSearch && matchesStatus
+  })
 
   return (
     <section className="owner-dashboard platform-admin">
@@ -155,11 +138,21 @@ export default function PlatformAdmin() {
         <article><span>Registered shops</span><strong>{shops.length}</strong></article>
         <article><span>Suspended</span><strong>{suspended}</strong></article>
         <article><span>Accepting orders</span><strong>{accepting}</strong></article>
+        <article><span>Paused by owner</span><strong>{paused}</strong></article>
       </div>
       <div className="owner-queue-head"><div><h2>Registered shops</h2><p className="owner-muted">Showing up to 200 newest shop records.</p></div><button className="owner-secondary" onClick={() => void loadShops()} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</button></div>
-      {shops.length === 0 && !loading ? <div className="owner-empty"><strong>No shops found</strong><p>Registered shops will appear here.</p></div> : (
+      <div className="platform-admin-tools">
+        <label className="sr-only" htmlFor="admin-shop-search">Search shops</label>
+        <input id="admin-shop-search" type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search by shop name or ID" />
+        <label className="sr-only" htmlFor="admin-shop-status">Filter shops by status</label>
+        <select id="admin-shop-status" value={statusFilter} onChange={event => setStatusFilter(event.target.value as typeof statusFilter)}>
+          <option value="all">All statuses</option><option value="accepting">Accepting orders</option><option value="suspended">Suspended</option><option value="paused">Paused by owner</option>
+        </select>
+        <span className="owner-muted" aria-live="polite">Showing {visibleShops.length} of {shops.length} loaded shops</span>
+      </div>
+      {loading && shops.length === 0 ? <div className="owner-empty" role="status">Loading registered shops…</div> : visibleShops.length === 0 ? <div className="owner-empty"><strong>{shops.length === 0 ? 'No shops found' : 'No matching shops'}</strong><p>{shops.length === 0 ? 'Registered shops will appear here.' : 'Try another search or status filter.'}</p></div> : (
         <div className="owner-admin-shops">
-          {shops.map(shop => (
+          {visibleShops.map(shop => (
             <article className="owner-admin-shop" key={shop.id}>
               <div className="owner-admin-shop-head"><div><strong>{shop.name}</strong><p>{shop.id}</p></div><span className={'owner-status ' + (shop.suspended_at ? 'rejected' : shop.accepting_jobs ? 'printed' : 'pending')}>{shop.suspended_at ? 'Suspended' : shop.accepting_jobs ? 'Accepting orders' : 'Paused by owner'}</span></div>
               <div className="owner-order-meta"><span>Orders: {shop.order_count}</span><span>Created: {dateLabel(shop.created_at)}</span><span>Last active: {dateLabel(shop.last_seen_at)}</span></div>
@@ -167,10 +160,7 @@ export default function PlatformAdmin() {
               <div className="owner-order-actions">
                 {shop.suspended_at ? (
                   <>
-                    <button className="owner-primary small" disabled={busyShop === shop.id} onClick={() => void setSuspended(shop, false)}>Reactivate shop</button>
-                    <button className="owner-danger small" disabled={busyShop === shop.id} onClick={() => void deleteShop(shop)}>
-                      {busyShop === shop.id ? 'Deleting…' : 'Permanently delete shop'}
-                    </button>
+                    <button className="owner-primary small" disabled={busyShop === shop.id} onClick={() => void setSuspended(shop, false)}>{busyShop === shop.id ? 'Updating…' : 'Reactivate shop'}</button>
                   </>
                 ) : <button className="owner-danger small" disabled={busyShop === shop.id} onClick={() => void setSuspended(shop, true)}>Suspend shop</button>}
               </div>
@@ -178,7 +168,7 @@ export default function PlatformAdmin() {
           ))}
         </div>
       )}
-      <p className="owner-footnote">Suspension blocks new customer orders and preserves shop data. Permanent deletion is available only for suspended shops, requires typing the exact shop ID, removes shop records and uploaded documents, and preserves the owner's login account.</p>
+      <p className="owner-footnote">Suspension blocks new customer orders while preserving the shop owner's account, settings, existing orders and uploaded documents. Reactivation restores the shop's previous accepting-orders preference. Permanent shop deletion is not available in this panel.</p>
     </section>
   )
 }
