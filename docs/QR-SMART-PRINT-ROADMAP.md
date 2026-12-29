@@ -89,6 +89,10 @@ The existing PrintMonk schema uses `shops` and `print_jobs`. We must inspect all
 
 - Automatic printer control or desktop companion.
 - Customer payment gateway.
+- Customer-facing print-price estimates, UPI payment links, payment claims or payment-status tracking.
+- Free/Pro plans, monthly order quotas and subscription-based order blocking.
+
+Printing payments are arranged directly between the customer and shopkeeper at the counter, outside QR SMART PRINT. Existing legacy billing database objects are retained temporarily for migration safety; the web customer/order flow does not use them.
 - PDF page counting and automatic print pricing.
 - Customer accounts.
 - AI document processing.
