@@ -29,18 +29,18 @@ Customers scan a shop-specific QR code, upload documents and select print settin
 - Order status actions: pending → printing → printed.
 - Short-lived signed document links for the authenticated shop owner, subject to Storage RLS.
 
-These dashboard capabilities require a configured Supabase project and the repository's existing schema/migrations. They have not yet been verified against a live project.
+**Hosted development environment (29 Dec 2026):** the Free-tier Supabase project is provisioned in Mumbai, the repository migrations are applied, and `create-job`, `submit-job` and `cleanup` are active. A Vault-backed pg_cron cleanup job is configured and a manual cleanup invocation returned HTTP 200. The Vercel preview is deployed from `qr-smart-print-dev`. This is a development preview, not a production release. Auth email delivery/site redirects and Razorpay billing are not configured yet.
 
 ## Next development phases
 
-1. Audit existing schema, RLS and Storage policies against the multi-shop requirements.
-2. Implement shop onboarding and membership model with tenant-isolation tests.
-3. Adapt customer uploads to the product specification (PDF/JPG/PNG, 1–3 files, 15 MB each).
-4. Add atomic 3-digit per-shop daily queue tokens.
-5. Implement configurable 10/30/60-minute document retention and verify permanent cleanup.
-6. Finish QR code generation, printable posters, shop settings and dashboard metrics.
-7. Build platform-owner admin tools and monthly usage controls.
-8. Harden and deploy the complete product to Vercel.
+1. Complete customer-facing queue-token display and expiry countdown.
+2. Adapt customer uploads to the product specification (PDF/JPG/PNG, 1–3 files, 15 MB each) and ensure all-file cleanup.
+3. Finish dashboard actions (reject, delete, filters, sound alerts) and shop QR/poster management.
+4. Configure Supabase Auth Site URL, allowed redirects and production SMTP.
+5. Add platform-owner admin tools, tenant suspension and monthly usage controls.
+6. Complete end-to-end multi-shop isolation, upload, cleanup and print workflow tests.
+7. Configure billing only after payment-provider credentials and plans are supplied.
+8. Promote the tested release from preview to production.
 
 ## Repository structure
 
