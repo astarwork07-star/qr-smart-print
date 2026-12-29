@@ -82,22 +82,13 @@ export function Home({ lang }: PageProps) {
             </div>
             <div className="hero-visual">
               <Screenshot
-                src="/screenshots/desk-dashboard.jpg"
-                alt={c.showcase.deskAlt}
-                width={1122}
-                height={812}
+                src="/screenshots/portal-upload-en.jpg"
+                alt={c.showcase.phoneAlt}
+                width={750}
+                height={1624}
+                device="phone"
                 priority
               />
-              <div className="hero-phone">
-                <Screenshot
-                  src="/screenshots/portal-upload-en.jpg"
-                  alt={c.showcase.phoneAlt}
-                  width={750}
-                  height={1624}
-                  device="phone"
-                  priority
-                />
-              </div>
             </div>
           </div>
         </Container>
