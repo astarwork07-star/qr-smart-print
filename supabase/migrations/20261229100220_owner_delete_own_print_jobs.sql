@@ -11,3 +11,6 @@ using (
     where s.owner_id = (select auth.uid())
   )
 );
+
+-- RLS limits this table-level DELETE grant to the owner's own jobs.
+grant delete on public.print_jobs to authenticated;
