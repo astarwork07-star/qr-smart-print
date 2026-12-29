@@ -111,10 +111,13 @@ describe('tenant isolation between shop owners', () => {
     expect((await db.tryAs(user(A), `insert into public.shops (id, name) values ('shop-a2', 'Second')`)).error).toBeTruthy()
   })
 
-  it('cannot edit job contents, insert or delete jobs', async () => {
+  it('cannot edit job contents or insert jobs; deletion is owner-scoped', async () => {
     expect((await db.tryAs(user(A), `update public.print_jobs set copies = 50 where id = $1`, [JOB_A])).error).toMatch(/permission denied/)
     expect((await db.tryAs(user(A), `update public.print_jobs set storage_path = 'shop-b/x.pdf' where id = $1`, [JOB_A])).error).toMatch(/permission denied/)
-    expect((await db.tryAs(user(A), `delete from public.print_jobs where id = $1`, [JOB_A])).error).toMatch(/permission denied/)
+    const ownId = '10000000-0000-4000-8000-00000000000c'
+    await db.as(SERVICE, `insert into public.print_jobs (id, shop_id, customer_name, file_name, storage_path, status, status_token_hash) values ($1::uuid, 'shop-a', 'Asha', 'own.pdf', 'shop-a/own.pdf', 'pending', 'hash')`, [ownId])
+    expect(await db.as(user(A), `delete from public.print_jobs where id = $1 returning id`, [ownId])).toHaveLength(1)
+    expect(await db.as(user(A), `delete from public.print_jobs where id = $1 returning id`, [JOB_B])).toHaveLength(0)
   })
 
   it('only legal status transitions are allowed', async () => {
