@@ -255,7 +255,7 @@ const en = {
       shop: [
         `Open the QR SMART PRINT website and register for a shopkeeper account.`,
         'Create your shop profile. Your shop-specific customer upload link is generated.',
-        "Open your shop dashboard and display or print your shop's QR poster.",
+        "Open the shop dashboard and display or print the shop QR poster.",
         'Keep the dashboard open to monitor incoming orders. Open or download a document and print it manually.',
       ],
       customerTitle: 'For the customer',
