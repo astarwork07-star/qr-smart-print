@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 import { slugifyShopId } from '@rules'
 import { ownerClient, ownerConfigError } from '../lib/ownerClient'
@@ -51,6 +51,9 @@ export default function Dashboard() {
   const [shopReady, setShopReady] = useState(false)
   const [jobs, setJobs] = useState<Job[]>([])
   const [filter, setFilter] = useState('active')
+  const [sort, setSort] = useState<'newest' | 'oldest'>('newest')
+  const [soundEnabled, setSoundEnabled] = useState(false)
+  const seenJobIds = useRef<Set<string> | null>(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -127,6 +130,38 @@ export default function Dashboard() {
     }
   }, [shop, loadJobs])
 
+  useEffect(() => {
+    if (!shop) {
+      seenJobIds.current = null
+      return
+    }
+    const currentIds = new Set(jobs.map(job => job.id))
+    if (seenJobIds.current === null) {
+      seenJobIds.current = currentIds
+      return
+    }
+    const hasNewPending = jobs.some(job => job.status === 'pending' && !seenJobIds.current?.has(job.id))
+    seenJobIds.current = currentIds
+    if (!soundEnabled || !hasNewPending) return
+
+    try {
+      const audio = new AudioContext()
+      const oscillator = audio.createOscillator()
+      const gain = audio.createGain()
+      oscillator.frequency.value = 880
+      gain.gain.setValueAtTime(0.001, audio.currentTime)
+      gain.gain.exponentialRampToValueAtTime(0.12, audio.currentTime + 0.02)
+      gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.18)
+      oscillator.connect(gain)
+      gain.connect(audio.destination)
+      oscillator.start()
+      oscillator.stop(audio.currentTime + 0.19)
+      oscillator.onended = () => { void audio.close() }
+    } catch {
+      // Sound is optional; browsers may block audio until the user interacts.
+    }
+  }, [jobs, shop, soundEnabled])
+
   async function authenticate(event: React.FormEvent) {
     event.preventDefault()
     setBusy(true)
@@ -192,6 +227,50 @@ export default function Dashboard() {
       if (shop) await loadJobs(shop.id)
     } catch (e) {
       setError(readableError(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function rejectJob(job: Job) {
+    if (!window.confirm(`Reject the order from ${job.customer_name}?`)) return
+    setBusy(true)
+    setError('')
+    try {
+      const { error: storageError } = await ownerClient.storage.from('jobs').remove([job.storage_path])
+      if (storageError) throw storageError
+      const { error: updateError } = await ownerClient
+        .from('print_jobs')
+        .update({ status: 'rejected', reject_reason: 'Rejected by shopkeeper', file_deleted_at: new Date().toISOString() })
+        .eq('id', job.id)
+        .eq('shop_id', job.shop_id)
+      if (updateError) throw updateError
+      if (shop) await loadJobs(shop.id)
+      setMessage('Order rejected and uploaded file deleted.')
+    } catch (e) {
+      setError(`Could not reject this order: ${readableError(e)}`)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function deleteJob(job: Job) {
+    if (!window.confirm(`Permanently delete the order from ${job.customer_name}? This cannot be undone.`)) return
+    setBusy(true)
+    setError('')
+    try {
+      const { error: storageError } = await ownerClient.storage.from('jobs').remove([job.storage_path])
+      if (storageError) throw storageError
+      const { error: deleteError } = await ownerClient
+        .from('print_jobs')
+        .delete()
+        .eq('id', job.id)
+        .eq('shop_id', job.shop_id)
+      if (deleteError) throw deleteError
+      setJobs(current => current.filter(item => item.id !== job.id))
+      setMessage('Order and uploaded file permanently deleted.')
+    } catch (e) {
+      setError(`Could not delete this order: ${readableError(e)}`)
     } finally {
       setBusy(false)
     }
@@ -294,7 +373,7 @@ export default function Dashboard() {
     if (filter === 'done') return job.status === 'printed'
     if (filter === 'rejected') return ['rejected', 'expired'].includes(job.status)
     return true
-  })
+  }).sort((a, b) => sort === 'newest' ? Date.parse(b.created_at) - Date.parse(a.created_at) : Date.parse(a.created_at) - Date.parse(b.created_at))
   const pending = jobs.filter(j => j.status === 'pending').length
   const printing = jobs.filter(j => j.status === 'printing').length
   const completed = jobs.filter(j => j.status === 'printed').length
@@ -315,9 +394,16 @@ export default function Dashboard() {
         <article><span>Completed</span><strong>{completed}</strong></article>
       </div>
       <div className="owner-queue-head"><div><h2>Orders</h2><p className="owner-muted">Recent customer submissions</p></div><span>{jobs.length} recent</span></div>
-      <nav className="owner-filters" aria-label="Filter orders">
-        {['active', 'done', 'rejected', 'all'].map(key => <button key={key} className={filter === key ? 'active' : ''} onClick={() => setFilter(key)}>{key === 'active' ? 'Active' : key === 'done' ? 'Completed' : key === 'rejected' ? 'Rejected / expired' : 'All'}</button>)}
-      </nav>
+      <div className="owner-queue-controls">
+        <nav className="owner-filters" aria-label="Filter orders">
+          {['active', 'done', 'rejected', 'all'].map(key => <button key={key} className={filter === key ? 'active' : ''} onClick={() => setFilter(key)}>{key === 'active' ? 'Active' : key === 'done' ? 'Completed' : key === 'rejected' ? 'Rejected / expired' : 'All'}</button>)}
+        </nav>
+        <div className="owner-queue-options">
+          <label>Sort <select value={sort} onChange={e => setSort(e.target.value as 'newest' | 'oldest')}><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
+          <button className="owner-secondary" type="button" aria-pressed={soundEnabled} onClick={() => setSoundEnabled(value => !value)}>{soundEnabled ? '🔔 Sound on' : '🔕 Sound off'}</button>
+        </div>
+      </div>
+      {message && <p className="owner-success" role="status">{message}</p>}
       {error && <p className="owner-alert" role="alert">{error}</p>}
       {visibleJobs.length === 0 ? <div className="owner-empty"><strong>No orders here yet</strong><p>When a customer submits a document through your shop QR code, it will appear here.</p></div> : (
         <div className="owner-orders">
@@ -326,9 +412,11 @@ export default function Dashboard() {
               <div className="owner-order-top"><div><strong>{job.customer_name}</strong><p>{job.file_name}</p></div><span className={`owner-status ${job.status}`}>{job.status}</span></div>
               <div className="owner-order-meta"><span>{job.copies} copies</span><span>{job.color ? 'Colour' : 'B&W'}</span><span>{job.paper}</span><span>{job.duplex ? 'Double-sided' : 'Single-sided'}</span><span>{formatTime(job.created_at)}</span></div>
               <div className="owner-order-actions">
-                <button className="owner-secondary" onClick={() => openDocument(job)}>Open document</button>
+                <button className="owner-secondary" disabled={busy || Date.parse(job.expires_at) <= Date.now() || ['rejected', 'expired'].includes(job.status)} onClick={() => openDocument(job)}>Open document</button>
                 {job.status === 'pending' && <button className="owner-primary small" disabled={busy} onClick={() => changeStatus(job, 'printing')}>Mark printing</button>}
                 {job.status === 'printing' && <button className="owner-primary small" disabled={busy} onClick={() => changeStatus(job, 'printed')}>Mark done</button>}
+                {['pending', 'uploading', 'printing'].includes(job.status) && <button className="owner-danger small" disabled={busy} onClick={() => rejectJob(job)}>Reject</button>}
+                <button className="owner-danger small" disabled={busy} onClick={() => deleteJob(job)}>Delete</button>}
               </div>
             </article>
           ))}
