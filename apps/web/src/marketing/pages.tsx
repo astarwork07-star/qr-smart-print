@@ -197,7 +197,6 @@ export function Pricing({ lang }: PageProps) {
 }
 
 export function Download({ lang }: PageProps) {
-  const c = useContent(lang, 'download', '/download')
   return (
     <>
       <PageHero
