@@ -12,8 +12,6 @@ jobs:
   build-web-preview:
     runs-on: ubuntu-latest
     env:
-      VITE_SUPABASE_URL: https://lentkerioyfmewuxdqnn.supabase.co
-      VITE_SUPABASE_ANON_KEY: sb_publishable_PhKF1b4DdAHMD-pw3cit2w_Jm_oZFs-
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -27,6 +25,9 @@ jobs:
       - name: Run tests
         run: npm test
       - name: Build production web app
+        env:
+          VITE_SUPABASE_URL: https://lentkerioyfmewuxdqnn.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_PhKF1b4DdAHMD-pw3cit2w_Jm_oZFs-
         run: npm run build:web
       - name: Package web preview
         run: |
