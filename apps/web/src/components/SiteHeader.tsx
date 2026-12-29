@@ -49,7 +49,7 @@ export default function SiteHeader({ c, languageLabel, onToggleLanguage, current
                   </Link>
                 </li>
               ))}
-              <li className="nav-dashboard">
+              <li className="nav-download">
                 <Link href="/dashboard" className="btn btn-primary btn-sm">
                   <Icon name="layout-dashboard" size={16} />
                   <span>Shop dashboard</span>
