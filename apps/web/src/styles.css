@@ -1508,3 +1508,41 @@ main:focus {
  .owner-order-top { align-items:flex-start; }
  .owner-order-actions { align-items:stretch; flex-direction:column; }
 }
+
+
+/* Shopkeeper queue controls and order actions */
+.owner-queue-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.owner-queue-options {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.owner-queue-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.owner-queue-options select {
+  min-height: 38px;
+  padding: 6px 9px;
+}
+.owner-danger {
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: #fff;
+  color: #b91c1c;
+  font-weight: 600;
+}
+.owner-danger:hover:not(:disabled) {
+  background: #fef2f2;
+}
