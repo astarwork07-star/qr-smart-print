@@ -9,7 +9,6 @@ import {
   MAX_UPLOAD_BYTES,
   parsePageRanges,
   parsePrintOptions,
-  PLAN_LIMITS,
 } from '../_shared/jobRules.ts'
 import {
   adminClient,
@@ -59,27 +58,13 @@ serve('create-job', async (req, log) => {
 
   const { data: shop, error: shopErr } = await admin
     .from('shops')
-    .select('id, accepting_jobs, suspended_at, plan, plan_expires_at')
+    .select('id, accepting_jobs, suspended_at')
     .eq('id', shopId)
     .maybeSingle()
   if (shopErr) return errorResponse(500, 'Could not look up shop')
   if (!shop) return errorResponse(404, 'Shop not found')
   if (shop.suspended_at) return errorResponse(403, 'This shop is temporarily unavailable. Please contact the shopkeeper.')
   if (!shop.accepting_jobs) return errorResponse(409, 'This shop is not accepting jobs right now')
-
-  // Monthly plan quota (server-side; the same count the owner sees).
-  const isPro = shop.plan === 'pro' && (!shop.plan_expires_at || new Date(shop.plan_expires_at) > new Date())
-  const limit = PLAN_LIMITS[isPro ? 'pro' : 'free']
-  const { data: used, error: usedErr } = await admin.rpc('shop_jobs_this_month', { p_shop_id: shopId })
-  if (usedErr) return errorResponse(500, 'Quota check failed')
-  if ((used as number) >= limit) {
-    return errorResponse(
-      402,
-      isPro
-        ? 'This shop has reached its monthly fair-use limit. Please ask at the counter.'
-        : 'This shop has used all free uploads for this month. Please ask the shopkeeper to upgrade to Pro.',
-    )
-  }
 
   // Rate limits, enforced on the server (a client cannot bypass these).
   const ipKey = await ipHash(clientIp(req), ipHashKey())
