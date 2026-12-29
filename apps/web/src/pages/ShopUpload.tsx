@@ -30,6 +30,7 @@ export default function ShopUpload({ shopId, t }: { shopId: string; t: T }) {
   const [built, setBuilt] = useState<BuiltPdf | null>(null)
   const [building, setBuilding] = useState(false)
   const [options, setOptions] = useState<PrintOptions>({ ...DEFAULT_OPTIONS })
+  const [retentionMinutes, setRetentionMinutes] = useState<10 | 30 | 60>(30)
   const [rangeMode, setRangeMode] = useState<'all' | 'some'>('all')
   const [rangeText, setRangeText] = useState('')
   const [step, setStep] = useState<Step | null>(null)
@@ -112,6 +113,7 @@ export default function ShopUpload({ shopId, t }: { shopId: string; t: T }) {
           pdf: built.bytes,
           options,
           pageRanges: selection?.ok ? selection.value.ranges : null,
+          retentionMinutes,
         },
         setStep,
       )
@@ -246,6 +248,18 @@ export default function ShopUpload({ shopId, t }: { shopId: string; t: T }) {
                 {PAPER_SIZES.map(p => (
                   <option key={p}>{p}</option>
                 ))}
+              </select>
+            </label>
+            <label className="option">
+              <span>{t('retention')}</span>
+              <select
+                value={retentionMinutes}
+                onChange={e => setRetentionMinutes(Number(e.target.value) as 10 | 30 | 60)}
+                disabled={busy}
+              >
+                <option value={10}>{t('retention10')}</option>
+                <option value={30}>{t('retention30')}</option>
+                <option value={60}>{t('retention60')}</option>
               </select>
             </label>
           </div>
