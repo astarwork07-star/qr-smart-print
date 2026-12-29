@@ -1,5 +1,5 @@
 // POST /functions/v1/create-job
-// Body: { shopId, customerName, fileName, sizeBytes, options }
+// Body: { shopId, customerName, fileName, sizeBytes, options, retentionMinutes }
 // Creates a job in status 'uploading' and returns a one-time signed upload URL.
 // The customer then uploads the PDF and calls submit-job.
 import {
@@ -44,6 +44,11 @@ serve('create-job', async (req, log) => {
   // Optional page selection; checked against the real page count in submit-job.
   const ranges = parsePageRanges(body.pageRanges)
   if (!ranges.ok) return errorResponse(400, ranges.error)
+
+  const retentionMinutes = body.retentionMinutes === undefined ? 30 : body.retentionMinutes
+  if (![10, 30, 60].includes(retentionMinutes)) {
+    return errorResponse(400, 'Document retention must be 10, 30 or 60 minutes')
+  }
 
   const size = body.sizeBytes
   if (typeof size !== 'number' || !Number.isInteger(size) || size < 1 || size > MAX_UPLOAD_BYTES) {
@@ -112,6 +117,15 @@ serve('create-job', async (req, log) => {
     return errorResponse(429, 'This shop\'s queue is full. Please try again later.')
   }
 
+  // Queue tokens are allocated atomically in Postgres. The secret status token
+  // remains separate and is never shown as the shop's short queue number.
+  const { data: allocations, error: allocationErr } = await admin.rpc('allocate_shop_queue_token', { p_shop_id: shopId })
+  const allocation = (allocations as { queue_day: string; queue_token: string }[] | null)?.[0]
+  if (allocationErr || !allocation) {
+    if (allocationErr?.code === '54000') return errorResponse(429, 'This shop has reached its daily queue-token limit. Please contact the shopkeeper.')
+    return errorResponse(500, 'Could not allocate a queue token')
+  }
+
   const jobId = crypto.randomUUID()
   const statusToken = randomToken()
   const storagePath = `${shopId}/${jobId}.pdf`
@@ -128,6 +142,9 @@ serve('create-job', async (req, log) => {
     status: 'uploading',
     status_token_hash: await sha256Hex(statusToken),
     client_ip_hash: ipKey,
+    retention_minutes: retentionMinutes,
+    queue_day: allocation.queue_day,
+    queue_token: allocation.queue_token,
   })
   if (insertErr) return errorResponse(500, 'Could not create job')
 
@@ -143,6 +160,8 @@ serve('create-job', async (req, log) => {
   return json(200, {
     jobId,
     statusToken,
+    queueToken: allocation.queue_token,
+    expiresInMinutes: retentionMinutes,
     uploadPath: storagePath,
     uploadToken: signed.token,
   })
