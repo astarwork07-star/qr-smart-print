@@ -77,7 +77,7 @@ export function Trust({ c }: { c: SiteContent }) {
 export function PricingCards({ c }: { c: SiteContent; withCompare?: boolean; headingLevel?: 2 | 3 }) {
   return (
     <div className="ds-card pad-lg pricing-grid">
-      <h3 className="h3">{c.pricing.title}</h3>
+      <h2 className="h3">{c.pricing.title}</h2>
       <p>{c.pricing.payNote}</p>
       <p className="muted small">{c.pricing.footnote}</p>
     </div>
