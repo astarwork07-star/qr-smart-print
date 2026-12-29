@@ -29,6 +29,10 @@ Open the development preview at https://qr-smart-print-app.netlify.app/. This is
 - The same shop account and data are available on Android and Windows after signing in.
 - When the hosted website is updated, the installed PWA receives the new version through the browser.
 
+## Current GitHub preview release
+
+The first preview release is available: [QR SMART PRINT v0.1.0-preview.135](https://github.com/astarwork07-star/qr-smart-print/releases/tag/v0.1.0-preview.135). Download the [web preview ZIP](https://github.com/astarwork07-star/qr-smart-print/releases/download/v0.1.0-preview.135/qr-smart-print-web-preview.zip). It contains the static PWA build and this installation guide; it is not an APK or EXE.
+
 ## GitHub downloads
 
 The development branch's **CI** workflow builds a downloadable web preview ZIP. After CI succeeds, open **Actions → CI → the latest successful run → Artifacts** and download `qr-smart-print-web-preview`.
