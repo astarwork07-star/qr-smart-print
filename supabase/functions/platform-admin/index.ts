@@ -3,7 +3,7 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
 
 const SHOP_ID = /^[a-z0-9-]{3,40}$/
-const portalOrigins = (Deno.env.get('PORTAL_ORIGIN') ?? '').split(',').map(s => s.trim().replace(/\\/+$/, '')).filter(Boolean)
+const portalOrigins = (Deno.env.get('PORTAL_ORIGIN') ?? '').split(',').map(s => s.trim().replace(/\/+$/, '')).filter(Boolean)
 const DESKTOP_ORIGINS = ['tauri://localhost', 'http://tauri.localhost', 'https://tauri.localhost', 'http://localhost:1420']
 
 function corsHeaders(req: Request): Record<string, string> {
