@@ -48,6 +48,9 @@ export interface PublicJob {
   estimated_paise: number | null
   payment_status: PaymentStatus
   payment_method: PaymentMethod | null
+  queue_token: string | null
+  expires_at: string | null
+  retention_minutes: number
 }
 
 export async function getShop(shopId: string): Promise<PublicShop | null> {
@@ -57,7 +60,7 @@ export async function getShop(shopId: string): Promise<PublicShop | null> {
 }
 
 export async function getJobStatus(jobId: string, token: string): Promise<PublicJob | null> {
-  const { data, error } = await supabase.rpc('job_status_public', { p_job_id: jobId, p_token: token })
+  const { data, error } = await supabase.rpc('job_status_public_v2', { p_job_id: jobId, p_token: token })
   if (error) throw new Error('Could not load status')
   return (data as PublicJob[])[0] ?? null
 }
@@ -91,17 +94,20 @@ export interface SubmitInput {
   options: PrintOptions
   /** e.g. "1-3,5"; null = all pages. */
   pageRanges?: string | null
+  retentionMinutes: 10 | 30 | 60
 }
 
 export interface SubmittedJob {
   jobId: string
   statusToken: string
+  queueToken: string
+  expiresInMinutes: number
 }
 
 /** create-job -> upload to signed URL -> submit-job. */
 export async function submitPrintJob(input: SubmitInput, onStep: (step: 'create' | 'upload' | 'verify') => void): Promise<SubmittedJob> {
   onStep('create')
-  const created = await callFunction<{ jobId: string; statusToken: string; uploadPath: string; uploadToken: string }>(
+  const created = await callFunction<{ jobId: string; statusToken: string; queueToken: string; expiresInMinutes: number; uploadPath: string; uploadToken: string }>(
     'create-job',
     {
       shopId: input.shopId,
@@ -110,6 +116,7 @@ export async function submitPrintJob(input: SubmitInput, onStep: (step: 'create'
       sizeBytes: input.pdf.byteLength,
       options: input.options,
       pageRanges: input.pageRanges ?? null,
+      retentionMinutes: input.retentionMinutes,
     },
   )
 
@@ -122,5 +129,5 @@ export async function submitPrintJob(input: SubmitInput, onStep: (step: 'create'
 
   onStep('verify')
   await callFunction('submit-job', { jobId: created.jobId, statusToken: created.statusToken })
-  return { jobId: created.jobId, statusToken: created.statusToken }
+  return { jobId: created.jobId, statusToken: created.statusToken, queueToken: created.queueToken, expiresInMinutes: created.expiresInMinutes }
 }
