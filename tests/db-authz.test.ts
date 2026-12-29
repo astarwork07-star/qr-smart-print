@@ -50,8 +50,7 @@ describe('anonymous visitors (customers)', () => {
     expect(rows).toHaveLength(1)
     expect(Object.keys(rows[0]).sort()).toEqual(
       [
-        'accepting_jobs', 'id', 'is_live', 'name', 'price_bw_paise', 'price_color_paise', 'upi_enabled',
-        'price_bw_duplex_paise', 'price_color_duplex_paise', 'price_letter_extra_paise', 'price_legal_extra_paise',
+        'accepting_jobs', 'id', 'is_live', 'name',
       ].sort(),
     )
   })
@@ -68,6 +67,8 @@ describe('anonymous visitors (customers)', () => {
     `select public.shop_heartbeat()`,
     `select * from public.my_shop_billing()`,
     `select public.shop_jobs_this_month('shop-a')`,
+    `select public.plan_monthly_limit('free')`,
+    `select public.job_claim_payment('${JOB_A}', '${TOKEN_A}')`,
     `select * from public.jobs_needing_cleanup(10)`,
     `select public.mark_jobs_cleaned(array[]::uuid[])`,
     `select public.ops_health()`,
@@ -127,12 +128,16 @@ describe('tenant isolation between shop owners', () => {
     expect((await db.tryAs(user(A), `update public.print_jobs set status = 'pending' where id = $1`, [JOB_A])).error).toMatch(/illegal job status change/)
   })
 
-  it('heartbeat and billing summary only touch the caller\'s shop', async () => {
+  it('heartbeat only touches the caller\'s shop', async () => {
     await db.as(user(A), `select public.shop_heartbeat()`)
     const seen = await db.admin<{ id: string; seen: boolean }>(`select id, last_seen_at is not null seen from public.shops order by id`)
     expect(seen).toEqual([{ id: 'shop-a', seen: true }, { id: 'shop-b', seen: false }])
-    const billing = await db.as(user(A), `select * from public.my_shop_billing()`)
-    expect(billing.map(r => r.shop_id)).toEqual(['shop-a'])
+  })
+
+  it('owners cannot call disabled subscription or quota RPCs', async () => {
+    expect((await db.tryAs(user(A), `select * from public.my_shop_billing()`)).error).toMatch(/permission denied/)
+    expect((await db.tryAs(user(A), `select public.shop_jobs_this_month('shop-a')`)).error).toMatch(/permission denied/)
+    expect((await db.tryAs(user(A), `select public.plan_monthly_limit('free')`)).error).toMatch(/permission denied/)
   })
 
   it('owners cannot read billing events, cleanup runs or ops health', async () => {
