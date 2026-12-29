@@ -13,6 +13,7 @@ import { site } from './site'
 // The customer portal (Supabase client, pdf-lib) loads only on /s and /j.
 const Portal = lazy(() => import('./pages/Portal'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
+const PlatformAdmin = lazy(() => import('./pages/PlatformAdmin'))
 
 const currentRoute = (): Route => parseRoute(window.location.pathname, window.location.hash)
 
@@ -73,7 +74,9 @@ export default function App() {
         minimal={portal}
       />
       <main id="main" tabIndex={-1}>
-        {route.page === 'dashboard' ? (
+        {route.page === 'platform-admin' ? (
+          <Suspense fallback={<p className="muted">Loading platform controls…</p>}><PlatformAdmin /></Suspense>
+        ) : route.page === 'dashboard' ? (
           <Suspense fallback={<p className="muted">Loading dashboard…</p>}><Dashboard /></Suspense>
         ) : route.page === 'shop' || route.page === 'job' ? (
           <div className="shell">
