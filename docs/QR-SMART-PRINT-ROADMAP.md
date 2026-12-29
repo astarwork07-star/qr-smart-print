@@ -8,6 +8,9 @@ A cloud-only, multi-shop SaaS platform for print shops, photocopy shops, cyber c
 - Each shop dashboard now shows its public upload URL, QR preview, copy-link action and printable A4 poster.
 - A restricted platform administration route and server-side allow-list are implemented. The first administrator still requires explicit allow-list bootstrap; see [Platform admin setup](PLATFORM-ADMIN-SETUP.md).
 - Shop suspension blocks new customer orders without deleting shop data or changing the owner's accepting-orders preference.
+- Netlify preview is published at https://qr-smart-print-app.netlify.app/; the owner confirmed the homepage and dashboard load. The complete customer-to-shopkeeper order journey is still awaiting a real test.
+- Customer-facing price estimates, UPI payment prompts and payment claims are being removed; monthly plan quotas and subscription RPC access are also being disabled. Legacy database columns are retained temporarily to avoid destructive changes.
+- Latest development CI for the scope-cleanup changes is pending; do not treat this batch as verified until GitHub Actions completes.
 - QR PNG generation currently uses the free QR Server image endpoint and sends it only the public shop URL.
 - Marketing pages and SEO metadata have been rewritten for the cloud-only browser product; outdated Windows installer, silent/automatic printing, UPI payment and old Vercel-domain claims were removed.
 - Added PWA manifest and 192/512 app icons so the hosted HTTPS website can be installed from Android Chrome and Windows Chrome/Edge; it remains one cloud web app, not separate APK/EXE builds.
@@ -55,7 +58,7 @@ A cloud-only, multi-shop SaaS platform for print shops, photocopy shops, cyber c
 - Email/password registration and email verification.
 - Shop profile creation, unique shop ID and QR route.
 - Each shop can access only its own orders and files.
-- Platform owner admin panel: list shops, suspend/reactivate accounts and inspect order counts; search, richer usage analytics and plan management remain future work.
+- Platform owner admin panel: list shops, suspend/reactivate accounts and inspect order counts; search and richer non-financial usage analytics remain future work.
 
 ## Security and privacy requirements
 
@@ -70,27 +73,25 @@ A cloud-only, multi-shop SaaS platform for print shops, photocopy shops, cyber c
 - Database-enforced 10/30/60-minute retention for new orders; expiry is calculated from the database clock.
 - Do not log customer document names or document contents unnecessarily.
 
-## Initial data model to design and validate
+## Live data model
 
-- `profiles`: authenticated account profile.
-- `shops`: shop identity, owner, profile and status.
-- `shop_members`: shop membership (kept minimal for first release).
-- `jobs`: queue/order metadata and status.
-- `job_files`: metadata for each file in an order.
+- `shops`: shop identity, owner, profile details and accepting/suspension state.
+- `print_jobs`: order metadata, print options, status, queue token and retention metadata.
 - `daily_counters`: atomic per-shop daily token counter.
+- `platform_admins`: restricted platform administrator allow-list.
+- `cleanup_runs`: operational cleanup history.
+- `billing_events` and `shop_daily_totals` are legacy tables retained temporarily; they are not used by the current cloud customer/order interface.
+- Customer PDFs are stored in the private `jobs` Storage bucket.
 
-The existing PrintMonk schema uses `shops` and `print_jobs`. We must inspect all dependencies and implement an additive, tested migration strategy rather than blindly replacing or renaming those tables.
+Keep the existing `shops` and `print_jobs` schema. Any future schema changes must be additive, reviewed and tested rather than blindly replacing or renaming tables.
 
 ## Explicitly out of scope for the product roadmap
 
 - Subscription plans, billing, payment collection and payment-provider integration.
-
-
-
-- Automatic printer control or desktop companion.
-- Customer payment gateway.
 - Customer-facing print-price estimates, UPI payment links, payment claims or payment-status tracking.
 - Free/Pro plans, monthly order quotas and subscription-based order blocking.
+- Automatic printer control or a desktop companion.
+- Customer payment gateway.
 
 Printing payments are arranged directly between the customer and shopkeeper at the counter, outside QR SMART PRINT. Existing legacy billing database objects are retained temporarily for migration safety; the web customer/order flow does not use them.
 - PDF page counting and automatic print pricing.
@@ -107,7 +108,7 @@ Printing payments are arranged directly between the customer and shopkeeper at t
 4. **Customer upload:** shop QR routing, multi-file upload, print settings, notes, retention choice and submission.
 5. **Queue and dashboard:** atomic daily 3-digit tokens, Realtime queue, browser document access and manual status actions.
 6. **Privacy and cleanup:** enforce 10/30/60-minute retention and verified permanent deletion.
-7. **Platform admin:** shop management, suspension, analytics and usage limits.
+7. **Platform admin:** shop management, suspension and basic platform activity metrics; no plan or usage-quota enforcement.
 8. **Release hardening:** tenant-isolation tests, upload/expiry tests, accessibility, error handling and Netlify production deployment.
 
 ## First-release acceptance criteria
@@ -138,5 +139,6 @@ Printing payments are arranged directly between the customer and shopkeeper at t
 ## Deployment migration note
 
 - Netlify configuration is provided in the repository root `netlify.toml`.
+- Netlify preview is published at https://qr-smart-print-app.netlify.app/ and basic loading/dashboard checks have been confirmed by the owner.
 - See [Netlify deployment](NETLIFY-DEPLOYMENT.md) for GitHub import, build settings and environment variables.
-- The existing Vercel project is retained until a Netlify preview is verified; no production domain or database changes are part of this migration.
+- Vercel remains an optional fallback. The Netlify preview is not a production release; `master` and the production domain remain untouched.
