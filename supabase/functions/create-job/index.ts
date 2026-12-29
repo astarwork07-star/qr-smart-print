@@ -59,11 +59,12 @@ serve('create-job', async (req, log) => {
 
   const { data: shop, error: shopErr } = await admin
     .from('shops')
-    .select('id, accepting_jobs, plan, plan_expires_at')
+    .select('id, accepting_jobs, suspended_at, plan, plan_expires_at')
     .eq('id', shopId)
     .maybeSingle()
   if (shopErr) return errorResponse(500, 'Could not look up shop')
   if (!shop) return errorResponse(404, 'Shop not found')
+  if (shop.suspended_at) return errorResponse(403, 'This shop is temporarily unavailable. Please contact the shopkeeper.')
   if (!shop.accepting_jobs) return errorResponse(409, 'This shop is not accepting jobs right now')
 
   // Monthly plan quota (server-side; the same count the owner sees).
