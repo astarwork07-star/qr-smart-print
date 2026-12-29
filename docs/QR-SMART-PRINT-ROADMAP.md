@@ -9,8 +9,9 @@ A cloud-only, multi-shop SaaS platform for print shops, photocopy shops, cyber c
 - A restricted platform administration route and server-side allow-list are implemented. The first administrator still requires explicit allow-list bootstrap; see [Platform admin setup](PLATFORM-ADMIN-SETUP.md).
 - Shop suspension blocks new customer orders without deleting shop data or changing the owner's accepting-orders preference.
 - Netlify preview is published at https://qr-smart-print-app.netlify.app/; the owner confirmed the homepage and dashboard load. The complete customer-to-shopkeeper order journey is still awaiting a real test.
-- Customer-facing price estimates, UPI payment prompts and payment claims are being removed; monthly plan quotas and subscription RPC access are also being disabled. Legacy database columns are retained temporarily to avoid destructive changes.
-- Latest development CI for the scope-cleanup changes is pending; do not treat this batch as verified until GitHub Actions completes.
+- Customer-facing price estimates, UPI payment prompts and payment claims have been removed. Monthly plan quotas and subscription RPC access are disabled. Public RPCs now return null for legacy price/UPI/payment fields; legacy database columns remain temporarily to avoid destructive changes.
+- Supabase migration `20261229115547` is applied. Updated `create-job` v3, `submit-job` v2 and `platform-admin` v2 Edge Functions are active.
+- Latest GitHub CI passed: 280 tests across 19 files, production web build, typecheck, PWA ZIP packaging/upload and the legacy Rust test job.
 - QR PNG generation currently uses the free QR Server image endpoint and sends it only the public shop URL.
 - Marketing pages and SEO metadata have been rewritten for the cloud-only browser product; outdated Windows installer, silent/automatic printing, UPI payment and old Vercel-domain claims were removed.
 - Added PWA manifest and 192/512 app icons so the hosted HTTPS website can be installed from Android Chrome and Windows Chrome/Edge; it remains one cloud web app, not separate APK/EXE builds.
