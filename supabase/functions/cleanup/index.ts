@@ -23,12 +23,20 @@ type Row = { id: string; storage_path: string }
 Deno.serve(async req => {
   const log = requestLogger('cleanup', req)
   if (req.method !== 'POST') return errorResponse(405, 'Method not allowed')
-  if (!SECRET || !timingSafeEqual(req.headers.get('x-cleanup-secret') ?? '', SECRET)) {
+  const admin = adminClient()
+  let expectedSecret = SECRET
+  if (!expectedSecret) {
+    const { data: vaultSecret, error: secretError } = await admin.rpc('cleanup_secret_for_edge')
+    if (secretError || typeof vaultSecret !== 'string') {
+      log.error('cleanup.secret_unavailable', { error: secretError?.message })
+      return errorResponse(503, 'Cleanup authentication unavailable')
+    }
+    expectedSecret = vaultSecret
+  }
+  if (!expectedSecret || !timingSafeEqual(req.headers.get('x-cleanup-secret') ?? '', expectedSecret)) {
     log.warn('cleanup.unauthorized')
     return errorResponse(401, 'Unauthorized')
   }
-
-  const admin = adminClient()
   const bucket = admin.storage.from('jobs')
   const { data: run } = await admin.from('cleanup_runs').insert({}).select('id').single()
   let cleaned = 0
