@@ -1,3 +1,5 @@
+> **Historical research only — not the current product specification.** This document was written for an earlier PrintMonk concept and contains outdated references to desktop printing, UPI payments, subscriptions and automatic pricing. The current product is the cloud-only QR SMART PRINT platform. Follow [the current roadmap](QR-SMART-PRINT-ROADMAP.md), [product guide](02-product-guide.md) and [architecture](03-architecture-and-security.md) for approved scope.
+
 # The problem and the market
 
 > Research date: December 2026. Competitor prices are taken from the vendors' own websites and were not independently verified. Check them before relying on them.
