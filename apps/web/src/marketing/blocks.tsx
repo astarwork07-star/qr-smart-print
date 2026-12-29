@@ -7,13 +7,6 @@ export function Showcase({ c }: { c: SiteContent }) {
   return (
     <Section id="product" eyebrow={c.showcase.eyebrow} title={c.showcase.title} tone="white">
       <div className="showcase">
-        <Screenshot
-          src="/screenshots/desk-dashboard.jpg"
-          alt={c.showcase.deskAlt}
-          caption={c.showcase.deskCaption}
-          width={1122}
-          height={812}
-        />
         <div className="showcase-phones">
           <Screenshot
             src="/screenshots/portal-upload-en.jpg"
