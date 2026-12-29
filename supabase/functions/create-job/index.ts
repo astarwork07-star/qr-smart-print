@@ -46,7 +46,7 @@ serve('create-job', async (req, log) => {
   if (!ranges.ok) return errorResponse(400, ranges.error)
 
   const retentionMinutes = body.retentionMinutes === undefined ? 30 : body.retentionMinutes
-  if (![10, 30, 60].includes(retentionMinutes)) {
+  if (typeof retentionMinutes !== 'number' || ![10, 30, 60].includes(retentionMinutes)) {
     return errorResponse(400, 'Document retention must be 10, 30 or 60 minutes')
   }
 
