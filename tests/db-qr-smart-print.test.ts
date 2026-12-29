@@ -34,7 +34,7 @@ describe('shop queue token allocation', () => {
   })
 
   it('stops at 999 instead of reusing a token on the same shop/day', async () => {
-    const day = (await db.admin<{ day: string }>(`select (now() at time zone 'Asia/Kolkata')::date::text as business_day`))[0].business_day
+    const day = (await db.admin<{ business_day: string }>(`select (now() at time zone 'Asia/Kolkata')::date::text as business_day`))[0].business_day
     await db.admin(
       `insert into public.daily_counters (shop_id, queue_day, last_value) values ('token-shop-a', $1::date, 999)
        on conflict (shop_id, queue_day) do update set last_value = 999`,
@@ -53,7 +53,7 @@ describe('customer queue status', () => {
   it('returns the visible queue number and expiry only with the secret status token', async () => {
     const id = '20000000-0000-4000-8000-000000000007'
     const token = 'customer-status-token-1234567890'
-    const day = (await db.admin<{ day: string }>(`select (now() at time zone 'Asia/Kolkata')::date::text day`))[0].day
+    const day = (await db.admin<{ business_day: string }>(`select (now() at time zone 'Asia/Kolkata')::date::text as business_day`))[0].business_day
     await db.as(
       SERVICE,
       `insert into public.print_jobs (
@@ -117,7 +117,7 @@ describe('document retention', () => {
   })
 
   it('enforces unique queue tokens within a shop and business day', async () => {
-    const day = (await db.admin<{ day: string }>(`select (now() at time zone 'Asia/Kolkata')::date::text day`))[0].day
+    const day = (await db.admin<{ business_day: string }>(`select (now() at time zone 'Asia/Kolkata')::date::text as business_day`))[0].business_day
     const idA = '20000000-0000-4000-8000-000000000101'
     const idB = '20000000-0000-4000-8000-000000000102'
     await db.as(SERVICE,
