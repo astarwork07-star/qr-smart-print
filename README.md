@@ -24,6 +24,8 @@ Customers scan a shop-specific QR code, upload documents and select print settin
 - Initial shop workspace creation.
 - Live order list with Realtime refresh and 15-second polling fallback.
 - Shop accepting-orders toggle.
+- Server-side 10/30/60-minute document retention with database-clock expiry.
+- Atomic three-digit queue tokens allocated per shop and India business day (001–999; no same-day reuse).
 - Order status actions: pending → printing → printed.
 - Short-lived signed document links for the authenticated shop owner, subject to Storage RLS.
 
