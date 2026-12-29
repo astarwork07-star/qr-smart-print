@@ -34,7 +34,16 @@ export class TestDb {
       if (range.from && version <= range.from) continue
       if (range.to && version > range.to) continue
       try {
-        await this.pg.exec(readFileSync(join(dir, f), 'utf8'))
+        let sql = readFileSync(join(dir, f), 'utf8')
+        // PGlite does not ship Supabase Vault, pg_cron or pg_net. Keep the
+        // Vault-backed SQL function and grants testable via supabaseStub.sql,
+        // but omit only the external scheduler/HTTP extension statements.
+        sql = sql
+          .replace(/^create extension if not exists pg_cron;\\s*$/gm, '')
+          .replace(/^create extension if not exists pg_net with schema extensions;\\s*$/gm, '')
+          .replace(/^select cron\\.unschedule[\\s\\S]*?;\\s*/gm, '')
+          .replace(/^select cron\\.schedule\\([\\s\\S]*?^\\);\\s*/gm, '')
+        await this.pg.exec(sql)
         applied.push(version)
       } catch (e) {
         throw new Error(`migration ${f} failed: ${(e as Error).message}`)
