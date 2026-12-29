@@ -64,10 +64,15 @@ describe('customer payment surface is disabled', () => {
     const id = await job({ status: 'printed', estimate: 777 })
     const rows = await db.as(ANON, `select * from public.job_status_public_v2($1, $2)`, [id, TOKEN])
     expect(rows).toHaveLength(1)
-    expect(Object.keys(rows[0])).not.toContain('payment_status')
-    expect(Object.keys(rows[0])).not.toContain('estimated_paise')
-    expect(Object.keys(rows[0])).not.toContain('price_bw_paise')
-    expect(Object.keys(rows[0])).not.toContain('upi_vpa')
+    expect(rows[0]).toMatchObject({
+      price_bw_paise: null,
+      price_color_paise: null,
+      upi_vpa: null,
+      upi_name: null,
+      estimated_paise: null,
+      payment_status: null,
+      payment_method: null,
+    })
   })
 })
 
