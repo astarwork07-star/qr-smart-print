@@ -38,7 +38,7 @@ export default function SiteFooter({ c, minimal }: { c: SiteContent; minimal?: b
         ['/features', c.nav.features],
         ['/how-it-works', c.nav.how],
         ['/pricing', c.nav.pricing],
-        ['/download', c.nav.download],
+        ['/dashboard', 'Shop dashboard'],
         ['/security', c.footer.security],
       ],
     },
@@ -48,8 +48,7 @@ export default function SiteFooter({ c, minimal }: { c: SiteContent; minimal?: b
       links: [
         ['/docs', c.nav.docs],
         [site.github, c.footer.github],
-        [site.releases, c.footer.releases],
-        [`${site.github}/blob/master/docs/deploy-vercel.md`, c.footer.selfHost],
+        [`${site.github}/blob/qr-smart-print-dev/docs/QR-SMART-PRINT-ROADMAP.md`, 'Product roadmap'],
       ],
     },
     { title: c.footer.legal, links: legal },
