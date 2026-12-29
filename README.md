@@ -35,6 +35,7 @@ We are targeting a ₹0 software budget and free tiers. Hosting and database fre
 - Active branch: `qr-smart-print-dev`; draft PR #1 remains open.
 - Netlify preview: https://qr-smart-print-app.netlify.app/
 - The owner confirmed the homepage and dashboard load. A real customer-to-shopkeeper order test is still pending.
+- First GitHub preview release published: [v0.1.0-preview.135](https://github.com/astarwork07-star/qr-smart-print/releases/tag/v0.1.0-preview.135). Download [the PWA web ZIP](https://github.com/astarwork07-star/qr-smart-print/releases/download/v0.1.0-preview.135/qr-smart-print-web-preview.zip); it is not an APK or EXE.
 - Supabase project is provisioned in Mumbai. The `jobs` Storage bucket is private and restricted to PDF uploads.
 - Active Supabase functions: `create-job`, `submit-job`, `cleanup` and `platform-admin`.
 - The no-payment/no-quota cleanup is committed and deployed to the development backend. Supabase migration `20261229115547` is applied; public price/UPI/payment values are redacted, and customer payment-claim plus plan/quota RPC access is revoked.
