@@ -1439,3 +1439,60 @@ main:focus {
 .payment-card.pay-unverified {
   border-color: #fcd34d;
 }
+
+/* QR SMART PRINT owner workspace */
+.owner-page { min-height:calc(100vh - 150px); display:grid; place-items:center; padding:56px 20px; background:#f6f7fb; }
+.owner-auth-card { width:min(100%,440px); padding:34px; border:1px solid #e5e7eb; border-radius:22px; background:#fff; box-shadow:0 20px 60px rgb(21 32 54 / 8%); }
+.owner-mark { width:48px; height:48px; display:grid; place-items:center; border-radius:14px; background:#172554; color:#fff; font-weight:800; }
+.owner-eyebrow { margin:18px 0 8px; color:#d97706; font-size:.75rem; font-weight:800; letter-spacing:.12em; }
+.owner-auth-card h1,.owner-dashboard h1 { font-size:clamp(1.7rem,4vw,2.25rem); letter-spacing:-.04em; }
+.owner-muted { color:#64748b; margin:6px 0 0; }
+.owner-form { display:grid; gap:16px; margin-top:26px; }
+.owner-form label { display:grid; gap:7px; color:#334155; font-size:.9rem; font-weight:650; }
+.owner-form input { width:100%; min-height:48px; padding:12px 14px; border:1px solid #dbe1ea; border-radius:10px; background:white; }
+.owner-primary,.owner-secondary,.owner-switch { border-radius:10px; padding:11px 15px; font-weight:700; }
+.owner-primary { color:#fff; border:0; background:#1e3a8a; }
+.owner-primary:hover:not(:disabled) { background:#1d4ed8; }
+.owner-secondary { border:1px solid #dbe1ea; background:#fff; color:#1e293b; }
+.owner-switch { width:100%; margin-top:20px; border:0; background:transparent; color:#1d4ed8; font-size:.9rem; }
+.owner-success,.owner-alert { padding:12px 14px; border-radius:10px; font-size:.9rem; overflow-wrap:anywhere; }
+.owner-success { color:#166534; background:#dcfce7; }
+.owner-alert { color:#991b1b; background:#fee2e2; }
+.owner-dashboard { width:min(100% - 40px,1120px); min-height:65vh; margin:48px auto 80px; }
+.owner-dashboard-head,.owner-queue-head,.owner-shop-tools,.owner-order-top,.owner-order-actions { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.owner-shop-tools { margin-top:25px; padding:14px 16px; border:1px solid #e2e8f0; border-radius:14px; background:#fff; }
+.owner-shop-tools>div { display:flex; align-items:center; gap:9px; font-weight:700; }
+.owner-dot { width:9px; height:9px; border-radius:99px; background:#f59e0b; }
+.owner-dot.live { background:#16a34a; }
+.owner-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:20px 0 34px; }
+.owner-metrics article { padding:18px; display:grid; gap:8px; background:#fff; border:1px solid #e2e8f0; border-radius:14px; }
+.owner-metrics span,.owner-queue-head>span { color:#64748b; font-size:.9rem; }
+.owner-metrics strong { font-size:2rem; letter-spacing:-.04em; }
+.owner-queue-head { margin-bottom:14px; }
+.owner-queue-head h2 { font-size:1.25rem; margin:0; }
+.owner-filters { display:flex; gap:8px; overflow-x:auto; padding-bottom:14px; }
+.owner-filters button { flex:0 0 auto; padding:9px 13px; border:1px solid #e2e8f0; border-radius:999px; background:#fff; color:#475569; }
+.owner-filters button.active { color:#fff; background:#172554; border-color:#172554; }
+.owner-orders { display:grid; gap:12px; }
+.owner-order { padding:18px; background:#fff; border:1px solid #e2e8f0; border-radius:15px; }
+.owner-order-top p { margin:5px 0 0; color:#64748b; overflow-wrap:anywhere; }
+.owner-status { padding:5px 9px; border-radius:999px; background:#f1f5f9; color:#475569; font-size:.76rem; font-weight:800; text-transform:uppercase; }
+.owner-status.pending { color:#92400e; background:#fef3c7; }
+.owner-status.printing { color:#1d4ed8; background:#dbeafe; }
+.owner-status.printed { color:#166534; background:#dcfce7; }
+.owner-status.rejected,.owner-status.expired { color:#991b1b; background:#fee2e2; }
+.owner-order-meta { display:flex; flex-wrap:wrap; gap:8px 16px; margin:15px 0; color:#64748b; font-size:.82rem; }
+.owner-empty { padding:42px 18px; text-align:center; border:1px dashed #cbd5e1; border-radius:15px; background:#fff; }
+.owner-empty p { color:#64748b; margin-bottom:0; }
+.owner-footnote { margin-top:26px; color:#64748b; font-size:.85rem; overflow-wrap:anywhere; }
+.owner-footnote code { color:#1e3a8a; }
+@media (max-width:640px) {
+ .owner-auth-card { padding:25px 20px; }
+ .owner-dashboard { width:min(100% - 28px,1120px); margin-top:28px; }
+ .owner-dashboard-head { align-items:flex-start; }
+ .owner-metrics { gap:8px; }
+ .owner-metrics article { padding:13px; }
+ .owner-metrics strong { font-size:1.6rem; }
+ .owner-order-top { align-items:flex-start; }
+ .owner-order-actions { align-items:stretch; flex-direction:column; }
+}
