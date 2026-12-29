@@ -160,3 +160,21 @@ describe('owner order deletion policy', () => {
     await db.as(user(B), `delete from public.print_jobs where id = $1::uuid`, [otherId])
   })
 })
+
+describe('platform administrator controls', () => {
+  it('restricts administrator membership visibility to the signed-in user', async () => {
+    await db.as(SERVICE, `insert into public.platform_admins (user_id) values ($1)`, [A])
+    expect(await db.as(user(A), `select user_id from public.platform_admins`)).toHaveLength(1)
+    expect(await db.as(user(B), `select user_id from public.platform_admins`)).toHaveLength(0)
+    expect((await db.tryAs(ANON, `select user_id from public.platform_admins`)).error).toMatch(/permission denied/)
+  })
+
+  it('prevents shop owners from changing suspension and hides suspended shops from customers', async () => {
+    const ownerUpdate = await db.tryAs(user(A), `update public.shops set suspended_at = now() where id = 'token-shop-a'`)
+    expect(ownerUpdate.error).toMatch(/permission denied/)
+    await db.as(SERVICE, `update public.shops set accepting_jobs = true, suspended_at = now() where id = 'token-shop-a'`)
+    const publicShop = await db.as<{ accepting_jobs: boolean }>(ANON, `select accepting_jobs from public.shop_public('token-shop-a')`)
+    expect(publicShop[0].accepting_jobs).toBe(false)
+    await db.as(SERVICE, `update public.shops set suspended_at = null where id = 'token-shop-a'`)
+  })
+})
