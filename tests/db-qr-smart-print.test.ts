@@ -48,6 +48,44 @@ describe('shop queue token allocation', () => {
   })
 })
 
+
+describe('customer queue status', () => {
+  it('returns the visible queue number and expiry only with the secret status token', async () => {
+    const id = '20000000-0000-4000-8000-000000000007'
+    const token = 'customer-status-token-1234567890'
+    const day = (await db.admin<{ day: string }>(`select (now() at time zone 'Asia/Kolkata')::date::text day`))[0].day
+    await db.as(
+      SERVICE,
+      `insert into public.print_jobs (
+         id, shop_id, customer_name, file_name, storage_path, status,
+         status_token_hash, queue_day, queue_token, retention_minutes
+       ) values (
+         $1::uuid, 'token-shop-a', 'Customer', 'queue.pdf',
+         'token-shop-a/' || $1 || '.pdf', 'uploading',
+         encode(sha256(convert_to($3, 'UTF8')), 'hex'), $2::date, '007', 10
+       )`,
+      [id, day, token],
+    )
+
+    const rows = await db.as<{ queue_token: string; expires_at: string; retention_minutes: number }>(
+      ANON,
+      `select queue_token, expires_at, retention_minutes
+       from public.job_status_public_v2($1::uuid, $2)`,
+      [id, token],
+    )
+    expect(rows[0].queue_token).toBe('007')
+    expect(rows[0].retention_minutes).toBe(10)
+    expect(new Date(rows[0].expires_at).getTime()).toBeGreaterThan(Date.now())
+
+    const wrongToken = await db.as(
+      ANON,
+      `select * from public.job_status_public_v2($1::uuid, $2)`,
+      [id, 'wrong-status-token-1234567890'],
+    )
+    expect(wrongToken).toHaveLength(0)
+  })
+})
+
 describe('document retention', () => {
   async function createJob(id: string, retention: number) {
     await db.as(
