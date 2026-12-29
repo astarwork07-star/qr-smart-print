@@ -416,7 +416,7 @@ export default function Dashboard() {
                 {job.status === 'pending' && <button className="owner-primary small" disabled={busy} onClick={() => changeStatus(job, 'printing')}>Mark printing</button>}
                 {job.status === 'printing' && <button className="owner-primary small" disabled={busy} onClick={() => changeStatus(job, 'printed')}>Mark done</button>}
                 {['pending', 'uploading', 'printing'].includes(job.status) && <button className="owner-danger small" disabled={busy} onClick={() => rejectJob(job)}>Reject</button>}
-                <button className="owner-danger small" disabled={busy} onClick={() => deleteJob(job)}>Delete</button>}
+                <button className="owner-danger small" disabled={busy} onClick={() => deleteJob(job)}>Delete</button>
               </div>
             </article>
           ))}
