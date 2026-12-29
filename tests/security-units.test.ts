@@ -197,7 +197,7 @@ describe('UPI deep links are not payment verification', () => {
     for (const lang of ['en', 'hi'] as const) {
       const d = dicts[lang]
       expect(d.payDirect).not.toMatch(/^Paid/)
-      expect(d.payShow).toMatch(/PrintMonk/)
+      expect(d.payShow).toMatch(/QR SMART PRINT/)
     }
     expect(dicts.en.payShow).toMatch(/does not see or confirm/)
   })
