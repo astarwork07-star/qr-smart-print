@@ -23,9 +23,11 @@ Add these variables in **Site configuration → Environment variables** for the 
 
 Do not add the Supabase service-role key to the frontend or expose it in a `VITE_*` variable. Edge Function secrets remain configured in Supabase, not Netlify.
 
-## Verify the first preview
+## Current development preview
 
-After the first successful deploy, check:
+The development preview is already published at https://qr-smart-print-app.netlify.app/. The owner has confirmed that the homepage and dashboard load. The full customer-to-shopkeeper order journey is still pending verification.
+
+For future deploys, check:
 
 - The homepage loads.
 - Direct navigation and refresh work on `/dashboard`, `/platform-admin`, and a customer shop route.
@@ -33,7 +35,7 @@ After the first successful deploy, check:
 - Customer upload, queue status, and shopkeeper queue updates work.
 - Supabase Storage signed document access works.
 
-Keep the existing Vercel project available until the Netlify deployment has passed these checks. Do not merge the development branch into `master` or switch production DNS as part of preview setup.
+The earlier Vercel project remains an optional fallback. Do not merge the development branch into `master` or switch production DNS as part of preview testing.
 
 ## Free-plan usage
 
