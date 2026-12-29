@@ -151,4 +151,25 @@ describe('tenant isolation between shop owners', () => {
     expect((await db.tryAs(user(A), `select * from public.cleanup_runs`)).error).toMatch(/permission denied/)
     expect((await db.tryAs(user(A), `select public.ops_health()`)).error).toMatch(/permission denied/)
   })
+
+  it('deleting a shop cascades its operational data but preserves the owner auth account', async () => {
+    const C = '00000000-0000-4000-8000-00000000000c'
+    const JOB_C = '10000000-0000-4000-8000-00000000000c'
+    await db.admin(`insert into auth.users (id) values ($1)`, [C])
+    await db.admin(`insert into public.shops (id, owner_id, name, suspended_at) values ('delete-shop', $1, 'Delete Shop', now())`, [C])
+    await db.admin(
+      `insert into public.print_jobs (id, shop_id, customer_name, file_name, storage_path, status, status_token_hash)
+       values ($1::uuid, 'delete-shop', 'Test', 'test.pdf', 'delete-shop/test.pdf', 'pending', 'hash')`,
+      [JOB_C],
+    )
+    await db.admin(`insert into public.daily_counters (shop_id, queue_day, last_value) values ('delete-shop', current_date, 1)`)
+    await db.admin(`insert into public.shop_daily_totals (shop_id, day) values ('delete-shop', current_date)`)
+
+    await db.as(SERVICE, `delete from public.shops where id = 'delete-shop'`)
+    expect(await db.admin(`select id from public.shops where id = 'delete-shop'`)).toHaveLength(0)
+    expect(await db.admin(`select id from public.print_jobs where id = $1`, [JOB_C])).toHaveLength(0)
+    expect(await db.admin(`select shop_id from public.daily_counters where shop_id = 'delete-shop'`)).toHaveLength(0)
+    expect(await db.admin(`select shop_id from public.shop_daily_totals where shop_id = 'delete-shop'`)).toHaveLength(0)
+    expect(await db.admin(`select id from auth.users where id = $1`, [C])).toHaveLength(1)
+  })
 })
