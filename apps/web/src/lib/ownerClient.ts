@@ -22,5 +22,5 @@ export const ownerClient = createClient(
 
 export const ownerConfigError =
   !url || !key
-    ? 'Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your hosting provider's build environment.'
+    ? "Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your hosting provider's build environment."
     : null
