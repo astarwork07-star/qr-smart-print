@@ -1,0 +1,93 @@
+// QR SMART PRINT backend foundation: atomic shop-local tokens and retention.
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { ANON, SERVICE, TestDb, user } from './db/harness'
+
+const A = '00000000-0000-4000-8000-0000000000a1'
+const B = '00000000-0000-4000-8000-0000000000b1'
+let db: TestDb
+
+beforeAll(async () => {
+  db = await TestDb.create()
+  await db.admin(`insert into auth.users (id) values ($1), ($2)`, [A, B])
+  await db.as(user(A), `insert into public.shops (id, name) values ('token-shop-a', 'Token Shop A')`)
+  await db.as(user(B), `insert into public.shops (id, name) values ('token-shop-b', 'Token Shop B')`)
+}, 60_000)
+
+afterAll(() => db.close())
+
+describe('shop queue token allocation', () => {
+  it('allocates three-digit tokens in sequence, separately for each shop', async () => {
+    const first = await db.as<{ queue_day: string; queue_token: string }>(SERVICE, `select * from public.allocate_shop_queue_token('token-shop-a')`)
+    const second = await db.as<{ queue_day: string; queue_token: string }>(SERVICE, `select * from public.allocate_shop_queue_token('token-shop-a')`)
+    const otherShop = await db.as<{ queue_day: string; queue_token: string }>(SERVICE, `select * from public.allocate_shop_queue_token('token-shop-b')`)
+    expect(first[0].queue_token).toBe('001')
+    expect(second[0].queue_token).toBe('002')
+    expect(otherShop[0].queue_token).toBe('001')
+    expect(first[0].queue_day).toBe(second[0].queue_day)
+  })
+
+  it('does not expose counters or allocator to customers or shop owners', async () => {
+    expect((await db.tryAs(ANON, `select * from public.daily_counters`)).error).toMatch(/permission denied/)
+    expect((await db.tryAs(user(A), `select * from public.daily_counters`)).error).toMatch(/permission denied/)
+    expect((await db.tryAs(ANON, `select * from public.allocate_shop_queue_token('token-shop-a')`)).error).toMatch(/permission denied/)
+    expect((await db.tryAs(user(A), `select * from public.allocate_shop_queue_token('token-shop-a')`)).error).toMatch(/permission denied/)
+  })
+
+  it('stops at 999 instead of reusing a token on the same shop/day', async () => {
+    const day = (await db.admin<{ day: string }>(`select (now() at time zone 'Asia/Kolkata')::date::text day`))[0].day
+    await db.admin(
+      `insert into public.daily_counters (shop_id, queue_day, last_value) values ('token-shop-a', $1::date, 999)`,
+      [day],
+    )
+    expect((await db.tryAs(SERVICE, `select * from public.allocate_shop_queue_token('token-shop-a')`)).error).toMatch(/daily queue token limit reached/)
+  })
+
+  it('rejects allocation for an unknown shop', async () => {
+    expect((await db.tryAs(SERVICE, `select * from public.allocate_shop_queue_token('not-a-shop')`)).error).toMatch(/shop not found/)
+  })
+})
+
+describe('document retention', () => {
+  async function createJob(id: string, retention: number) {
+    await db.as(
+      SERVICE,
+      `insert into public.print_jobs (id, shop_id, customer_name, file_name, storage_path, status, status_token_hash, retention_minutes)
+       values ($1::uuid, 'token-shop-a', 'Customer', 'document.pdf', 'token-shop-a/' || $1 || '.pdf', 'uploading', 'hash', $2)`,
+      [id, retention],
+    )
+    return (await db.admin<{ minutes: number }>(
+      `select extract(epoch from (expires_at - created_at)) / 60 as minutes from public.print_jobs where id = $1::uuid`,
+      [id],
+    ))[0].minutes
+  }
+
+  it.each([10, 30, 60])('sets expiry to %i minutes using the database clock', async minutes => {
+    const id = `20000000-0000-4000-8000-${String(minutes).padStart(12, '0')}`
+    expect(await createJob(id, minutes)).toBeCloseTo(minutes, 3)
+  })
+
+  it('rejects unsupported retention values', async () => {
+    const id = '20000000-0000-4000-8000-000000000099'
+    const result = await db.tryAs(
+      SERVICE,
+      `insert into public.print_jobs (id, shop_id, customer_name, file_name, storage_path, status, status_token_hash, retention_minutes)
+       values ($1::uuid, 'token-shop-a', 'Customer', 'bad.pdf', 'token-shop-a/' || $1 || '.pdf', 'uploading', 'hash', 15)`,
+      [id],
+    )
+    expect(result.error).toMatch(/check constraint|violates check constraint/i)
+  })
+
+  it('enforces unique queue tokens within a shop and business day', async () => {
+    const day = (await db.admin<{ day: string }>(`select (now() at time zone 'Asia/Kolkata')::date::text day`))[0].day
+    const ids = ['20000000-0000-4000-8000-000000000101', '20000000-0000-4000-8000-000000000102']
+    for (const id of ids) {
+      await db.as(SERVICE,
+        `insert into public.print_jobs (id, shop_id, customer_name, file_name, storage_path, status, status_token_hash, queue_day, queue_token)
+         values ($1::uuid, 'token-shop-a', 'Customer', 'doc.pdf', 'token-shop-a/' || $1 || '.pdf', 'uploading', 'hash', $2::date, '042')`,
+        [id, day],
+      ).then(() => undefined).catch(() => undefined)
+    }
+    const rows = await db.admin(`select id from public.print_jobs where shop_id = 'token-shop-a' and queue_day = $1::date and queue_token = '042'`, [day])
+    expect(rows).toHaveLength(1)
+  })
+})
