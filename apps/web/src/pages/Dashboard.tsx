@@ -30,6 +30,7 @@ type AuthMode = 'signin' | 'signup'
 
 function readableError(error: unknown) {
   if (error instanceof Error) return error.message
+  if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') return error.message
   return 'Something went wrong. Please try again.'
 }
 
@@ -47,6 +48,7 @@ export default function Dashboard() {
   const [password, setPassword] = useState('')
   const [shopName, setShopName] = useState('')
   const [shop, setShop] = useState<Shop | null>(null)
+  const [shopReady, setShopReady] = useState(false)
   const [jobs, setJobs] = useState<Job[]>([])
   const [filter, setFilter] = useState('active')
   const [busy, setBusy] = useState(false)
@@ -96,10 +98,15 @@ export default function Dashboard() {
     if (!user) {
       setShop(null)
       setJobs([])
+      setShopReady(true)
       return
     }
     let alive = true
-    loadShop(user.id).catch(e => alive && setError(readableError(e)))
+    setShop(null)
+    setShopReady(false)
+    loadShop(user.id)
+      .catch(e => alive && setError(readableError(e)))
+      .finally(() => alive && setShopReady(true))
     return () => { alive = false }
   }, [user, loadShop])
 
@@ -194,6 +201,10 @@ export default function Dashboard() {
     setError('')
     // Open the tab synchronously inside the click handler to avoid popup blockers.
     const tab = window.open('about:blank', '_blank')
+    if (!tab) {
+      setError('Your browser blocked the document tab. Allow pop-ups for this site and try again.')
+      return
+    }
     try {
       const { data, error: storageError } = await ownerClient.storage.from('jobs').createSignedUrl(job.storage_path, 60)
       if (storageError) throw storageError
@@ -256,6 +267,8 @@ export default function Dashboard() {
       </section>
     )
   }
+
+  if (user && !shopReady) return <div className="owner-page"><p>Loading your shop…</p></div>
 
   if (!shop) {
     return (
