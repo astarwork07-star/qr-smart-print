@@ -273,7 +273,7 @@ const en = {
         'The document is removed when its selected 10, 30 or 60-minute retention period expires.',
       ],
     },
-    pricing: { title: 'Pricing', lead: 'Core shop workflow first. Subscription plans will follow later.' },
+    pricing: { title: 'Pricing', lead: 'Subscription plans and billing are not part of this product roadmap.' },
     download: {
       title: 'Shop dashboard',
       lead: 'Manage your shop online using a modern web browser. No desktop companion or automatic printer integration is required.',
@@ -294,10 +294,10 @@ const en = {
       title: 'Security and privacy',
       lead: 'How QR SMART PRINT protects customers\' documents today. Every point below describes the released system.',
       sections: [
-        { title: 'Documents', points: ['Documents are stored in a private bucket. Customer uploads accept PDF, JPG and PNG source files, up to three files of 15 MB each.', 'Only the shop the document was sent to can download it, through short-lived links.', 'Each order uses a 10, 30 or 60-minute retention setting; expired documents are cleaned up automatically.', 'Order metadata is subject to the platform's separate retention and cleanup rules.'] },
+        { title: 'Documents', points: ['Documents are stored in a private bucket. Customer uploads accept PDF, JPG and PNG source files, up to three files of 15 MB each.', 'Only the shop the document was sent to can download it, through short-lived links.', 'Each order uses a 10, 30 or 60-minute retention setting; expired documents are cleaned up automatically.', "Order metadata is subject to the platform’s separate retention and cleanup rules."] },
         { title: 'Access control', points: ['Customers have no direct access to the database at all.', 'A job\'s status page needs a secret code that only the customer\'s phone has; it never leaves the browser in requests.', 'Shop owners can access only their own shop and its orders.'] },
         { title: 'Checks and limits', points: ['Uploads are checked on the server for supported file types, size and print-option limits.', 'Abuse controls and shop-level access rules are enforced by the backend.', 'All traffic uses HTTPS.'] },
-        { title: 'Payments', points: ['Customer payment collection is not part of the first release.', 'Subscription billing is deferred until the core workflow is stable.'] },
+        { title: 'Customer payments', points: ['Customer payment collection is not part of the first release.'] },
         { title: 'Browser dashboard', points: ['Shopkeepers sign in to a browser dashboard; customer documents remain in private cloud storage.', 'Shopkeepers download documents and control printing manually with their existing printer software.'] },
         { title: 'Open source', points: ['All code is public under the MIT licence, including the database rules.', 'Found a security issue? Email us instead of posting it publicly.'] },
       ],
