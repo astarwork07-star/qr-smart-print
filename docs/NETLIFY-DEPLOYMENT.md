@@ -38,3 +38,15 @@ Keep the existing Vercel project available until the Netlify deployment has pass
 ## Free-plan usage
 
 Netlify's free plan is credit-based. Preview deploys and production deploys have different credit treatment, and build/usage limits still apply. Check the current Netlify usage page before enabling frequent production deployments. This configuration does not imply unlimited builds or hosting.
+
+
+## Install on Android and Windows
+
+The web app includes an installable PWA manifest and app icons. After the Netlify site is available over HTTPS:
+
+- **Android:** open the site in Chrome → menu (⋮) → **Install app** (or **Add to Home screen**) → confirm.
+- **Windows 10/11:** open the site in Edge or Chrome → choose the **Install** icon in the address bar or **Install QR SMART PRINT** from the browser menu.
+
+This is one cloud app installed through the browser, not a native APK or EXE. It requires internet access and continues to use the same Supabase backend. Printing remains manual.
+
+See [WEB-APP-INSTALL.md](WEB-APP-INSTALL.md) for the end-user installation guide.
