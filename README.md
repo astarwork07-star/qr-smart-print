@@ -37,18 +37,19 @@ We are targeting a ₹0 software budget and free tiers. Hosting and database fre
 - The owner confirmed the homepage and dashboard load. A real customer-to-shopkeeper order test is still pending.
 - Supabase project is provisioned in Mumbai. The `jobs` Storage bucket is private and restricted to PDF uploads.
 - Active Supabase functions: `create-job`, `submit-job`, `cleanup` and `platform-admin`.
-- The no-payment/no-quota cleanup is committed to the development branch. Its latest automated test run must pass before the new Supabase migration and Edge Function updates are applied.
+- The no-payment/no-quota cleanup is committed and deployed to the development backend. Supabase migration `20261229115547` is applied; public price/UPI/payment values are redacted, and customer payment-claim plus plan/quota RPC access is revoked.
+- Updated Edge Functions are active: `create-job` v3, `submit-job` v2 and `platform-admin` v2; `cleanup` v1 remains active.
 - Platform administrator allow-list currently has no configured account. Bootstrap must be completed before the admin panel can be used.
+- Latest GitHub CI passed: 280 tests across 19 files, production web build, TypeScript checks, PWA ZIP packaging/upload and the legacy Rust test job.
 - Production is untouched: no merge to `master`, no production release and no production DNS change.
 
 ## Next development order
 
-1. Fix the remaining outdated tests and pass CI.
-2. Apply the reviewed Supabase migration and deploy the updated customer Edge Functions.
-3. Test one complete order: shop setup → QR scan → upload → queue token → dashboard → print status → customer tracking.
-4. Test two independent shops and verify cross-shop data/file isolation.
-5. Verify document editing, expiry, permanent deletion, admin suspension and PWA installation.
-6. Publish a versioned GitHub PWA/web ZIP prerelease only after the checks pass.
+1. Test one complete order: shop setup → QR scan → upload → queue token → dashboard → print status → customer tracking.
+2. Test two independent shops and verify cross-shop data/file isolation.
+3. Verify document editing, expiry, permanent deletion, admin suspension and PWA installation.
+4. Bootstrap the first platform administrator and verify restricted admin access.
+5. Publish a versioned GitHub PWA/web ZIP prerelease only after end-to-end and security checks pass.
 
 ## Repository structure
 
