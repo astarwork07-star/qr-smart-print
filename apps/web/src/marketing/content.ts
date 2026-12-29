@@ -220,7 +220,7 @@ const en = {
   cta: {
     title: 'Give your customers a simple way to upload print jobs',
     text: `Free to start. Create your shop dashboard, create your shop and print your poster in minutes.`,
-    primary: 'Download for Windows',
+    primary: 'Open shop dashboard',
     secondary: 'Read the docs',
   },
   footer: {
@@ -343,9 +343,9 @@ const en = {
   meta: {
     home: { title: `${brand.name}: ${brand.tagline}`, description: 'Your customers scan a QR code and upload from their phone. You print from your PC with one click. Free print counter software for xerox shops, CSC centres and cyber cafés.' },
     features: { title: `Features · ${brand.name}`, description: 'Shop-specific QR uploads, browser order queue, private document storage, retention controls and Hindi/English customer page.' },
-    'how-it-works': { title: `How it works · ${brand.name}`, description: 'Install the desktop app, put up your QR code, and customers send documents from their phone. Three steps from upload to print.' },
+    'how-it-works': { title: `How it works · ${brand.name}`, description: 'Create a shop, share its QR code and receive customer documents in your browser dashboard.' },
     pricing: { title: `Pricing · ${brand.name}`, description: `Cloud-based shop order management with customer QR uploads, private document storage and a browser dashboard.` },
-    download: { title: `Download ${brand.deskName} for Windows`, description: 'Cloud-based print-shop order management for shopkeepers and their customers.' },
+    download: { title: 'Shop dashboard', description: 'Cloud-based print-shop order management for shopkeepers and their customers.' },
     security: { title: `Security and privacy · ${brand.name}`, description: 'Private storage, automatic deletion, server-side checks and open-source code. How ${brand.name} protects customer documents.' },
     docs: { title: `Docs · ${brand.name}`, description: 'Product guide, architecture, security model and self-hosting documentation.' },
     notFound: { title: `Page not found · ${brand.name}`, description: 'This page does not exist.' },
@@ -479,14 +479,14 @@ const hi: SiteContent = {
   },
   pricing: {
     eyebrow: 'कीमत',
-    title: 'सीधी कीमत, कोई कमीशन नहीं',
+    title: 'सब्सक्रिप्शन प्लान अभी उपलब्ध नहीं हैं',
     plans: [
       { name: 'Free', price: '₹0', features: [`महीने में ${PLAN_LIMITS.free} प्रिंट जॉब`, 'सभी प्रिंट विकल्प', 'निजी, अपने आप मिटने वाली फ़ाइलें', 'हिंदी और अंग्रेज़ी ग्राहक पेज', 'ग्राहकों को प्रति पेज कीमत'] },
       { name: 'Pro', price: monthly, period: '/ महीना', note: `या ${yearly} / साल (37% बचत)`, featured: true, features: [`महीने में ${proLimit} जॉब (उचित उपयोग)`, 'Free की हर सुविधा', 'ग्राहकों के लिए UPI "अभी भुगतान", 0% कमीशन', 'प्राथमिकता सहायता'] },
       { name: 'Self-hosted', price: 'मुफ़्त', note: 'MIT लाइसेंस', features: ['अपने सर्वर पर चलाएँ', 'कोई प्लान सीमा नहीं', 'चेन, संस्थानों और डेवलपर के लिए'] },
     ],
-    payNote: 'Pro के ऑनलाइन भुगतान शुरू किए जा रहे हैं। तब तक अपग्रेड के लिए हमें ईमेल करें।',
-    footnote: 'कीमतें भारतीय रुपये में। कभी भी रद्द करें। ग्राहक हमेशा सीधे आपको भुगतान करते हैं; हम आपके प्रिंट में से कुछ नहीं लेते।',
+    payNote: 'मुख्य सेवा स्थिर होने तक सब्सक्रिप्शन प्लान और भुगतान संग्रह उपलब्ध नहीं होंगे।',
+    footnote: 'इस रिलीज़ में सब्सक्रिप्शन या भुगतान संग्रह उपलब्ध नहीं है। मुख्य सेवा जाँचने के बाद प्लान की जानकारी दी जाएगी।',
     selfHostLink: 'खुद होस्ट करने की गाइड',
     compare: 'प्लान की तुलना',
     tableFeature: 'सुविधा',
@@ -606,7 +606,7 @@ const hi: SiteContent = {
     features: { title: `फ़ीचर · ${brand.name}`, description: 'दुकान-विशिष्ट QR अपलोड, ब्राउज़र ऑर्डर कतार, निजी डॉक्यूमेंट स्टोरेज, retention नियंत्रण और हिंदी/अंग्रेज़ी ग्राहक पेज।' },
     'how-it-works': { title: `कैसे काम करता है · ${brand.name}`, description: 'ब्राउज़र डैशबोर्ड इंस्टॉल करें, QR कोड लगाएँ, और ग्राहक फ़ोन से डॉक्यूमेंट भेजें। अपलोड से प्रिंट तक तीन कदम।' },
     pricing: { title: `कीमत · ${brand.name}`, description: `क्लाउड आधारित शॉप ऑर्डर मैनेजमेंट, ग्राहक QR अपलोड, निजी डॉक्यूमेंट स्टोरेज और ब्राउज़र डैशबोर्ड।` },
-    download: { title: `Windows के लिए शॉप डैशबोर्ड खोलें`, description: 'प्रिंट दुकानों के लिए मुफ़्त Windows 10/11 ऐप। लगभग 17 MB, एडमिन अनुमति नहीं, मैन्युअल प्रिंटिंग शामिल।' },
+    download: { title: 'शॉप डैशबोर्ड', description: 'दुकानदारों और ग्राहकों के लिए क्लाउड-आधारित प्रिंट ऑर्डर प्रबंधन।' },
     security: { title: `सुरक्षा और निजता · ${brand.name}`, description: 'निजी स्टोरेज, अपने आप मिटना, सर्वर पर जाँच और ओपन-सोर्स कोड।' },
     docs: { title: `डॉक्स · ${brand.name}`, description: 'प्रोडक्ट गाइड, आर्किटेक्चर, सुरक्षा मॉडल और खुद होस्ट करने के डॉक्स।' },
     notFound: { title: `पेज नहीं मिला · ${brand.name}`, description: 'यह पेज मौजूद नहीं है।' },
