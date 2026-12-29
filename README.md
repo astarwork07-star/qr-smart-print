@@ -85,7 +85,7 @@ The Vite app is configured for Netlify in the repository-root `netlify.toml`. Fo
 
 QR SMART PRINT is an installable PWA, not a native APK or Windows EXE. Once the HTTPS site is deployed, Android users can install it from Chrome and Windows users can install it from Chrome or Edge. Follow [Android and Windows installation](docs/WEB-APP-INSTALL.md).
 
-GitHub Actions creates a downloadable web preview ZIP from the development branch. A versioned prerelease ZIP can be published through the manual **Publish web release** workflow. The ZIP contains the static web app; it is not a native installer.
+GitHub Actions' **CI** workflow creates a downloadable web preview ZIP after tests, the web build and typecheck succeed. Download it from **Actions → CI → Artifacts**. A versioned GitHub prerelease is published only for an approved development commit marked `[publish-preview]`. The ZIP contains the static web app; it is not a native installer.
 
 Never expose a Supabase service-role key in browser code. Never commit `.env`, private credentials or customer documents.
 
