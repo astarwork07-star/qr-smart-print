@@ -1,58 +1,63 @@
 # QR SMART PRINT
 
-**Scan. Upload. Print.** A cloud-only print-order platform for print shops, photocopy shops, cyber cafés, CSC centres and stationery shops.
+**Scan. Upload. Print.** A cloud-only, multi-shop QR printing platform for photocopy shops, printing shops, cyber cafés, CSC centres and stationery shops.
 
-Customers scan a shop-specific QR code, upload documents and select print settings. Shopkeepers use a browser dashboard to manage the live queue, open documents and print manually with their existing printer.
+Customers scan a shop-specific QR code, upload documents and choose print settings. Shopkeepers manage a live browser queue, open the documents and print manually using their existing printer.
 
-> **Development status:** foundation in progress. The inherited PrintMonk code is an upstream starting point, not a finished SaaS product. This fork is being adapted for self-service multi-shop registration, cloud dashboard workflows and strict tenant isolation.
+## Agreed product scope
 
-## Product decisions
+- Cloud-only web application. No Windows desktop companion or automatic printer control.
+- Installable PWA for Android and Windows browsers; not a native APK or EXE.
+- Shopkeeper email/password accounts and independent shop workspaces.
+- No customer account required.
+- Shop-specific QR code, upload URL and printable A4 poster.
+- Customer uploads: 1–3 PDF/JPG/PNG files, maximum 15 MB per original file.
+- Print options: copies, black-and-white/colour, paper and single/double-sided printing.
+- Optional customer instructions and 10/30/60-minute document retention.
+- Three-digit per-shop daily queue token and customer status tracking.
+- Shopkeeper dashboard with live queue, status actions, document access, sound alerts and shop settings.
+- PDF/photo editing for customers before submission and shopkeepers from the dashboard.
+- Private Supabase Storage, short-lived signed links, server-side validation, RLS tenant isolation and scheduled deletion.
+- No customer payment processing, UPI links, automatic price estimates, subscription plans, billing or monthly order quotas. Customers arrange payment directly with the shopkeeper outside this application.
 
-- Cloud-only application; no desktop companion or automatic printer integration.
-- Customer accounts are not required.
-- Shopkeepers register, create a shop workspace and receive a unique QR upload URL.
-- Shop data and customer documents must be isolated between tenants.
-- React + Vite frontend; Supabase Auth, PostgreSQL, Storage, Realtime and Edge Functions.
-- Netlify hosting for the cloud web app; GitHub source control and downloadable web releases.
-- Start on free tiers. No paid APIs or service upgrades without explicit approval.
+## Technology
 
-## Current implementation
+- Frontend: React + Vite.
+- Backend: Supabase Auth, PostgreSQL, Storage, Realtime and Edge Functions.
+- Hosting: Netlify.
+- Source and release workflow: GitHub.
 
-- Existing customer portal routes: `/s/:shopId` and `/j/:jobId#token`.
-- New shopkeeper entry route: `/dashboard`.
-- Shopkeeper email/password sign-up and sign-in using a dedicated persistent Supabase client.
-- Initial shop workspace creation.
-- Live order list with Realtime refresh and 15-second polling fallback.
-- Shop accepting-orders toggle.
-- Customer-selectable 10/30/60-minute document retention, enforced from the database clock.
-- Atomic three-digit queue tokens allocated per shop and India business day (001–999; no same-day reuse).
-- Customer status page displays the queue number and a live expiry countdown; status details remain protected by the secret job token.
-- Order status actions: pending → printing → printed, plus reject and delete.
-- Queue filters, newest/oldest sorting and optional new-order sound alerts.
-- Shop-specific QR code preview, customer link copy and printable A4 poster.
-- Short-lived signed document links for the authenticated shop owner, subject to Storage RLS.
-- Restricted platform administration route (`/platform-admin`) with server-side administrator allow-list, shop listing, usage counts and suspend/reactivate controls.
-- Suspended shops are blocked from new customer orders while their accounts and existing records are preserved.
+We are targeting a ₹0 software budget and free tiers. Hosting and database free-tier limits still apply. No paid upgrades or APIs without explicit approval.
 
-**Hosted development environment (29 Dec 2026):** the Free-tier Supabase project is provisioned in Mumbai, the repository migrations are applied, and `create-job`, `submit-job`, `cleanup` and `platform-admin` are active. A Vault-backed pg_cron cleanup job is configured and a manual cleanup invocation returned HTTP 200. The earlier Vercel preview is retained as a fallback. Netlify preview setup is documented but the Netlify site has not yet been connected. This is a development build, not a production release. Auth email delivery/site redirects and Razorpay billing are not configured yet. The first platform administrator must be explicitly allow-listed in `platform_admins`; see [platform admin setup](docs/PLATFORM-ADMIN-SETUP.md). QR PNGs are currently generated by the free QR Server image endpoint using only the public shop URL.
+## Current development status — 29 December 2026
 
-## Next development phases
+- Repository: `astarwork07-star/qr-smart-print`.
+- Active branch: `qr-smart-print-dev`; draft PR #1 remains open.
+- Netlify preview: https://qr-smart-print-app.netlify.app/
+- The owner confirmed the homepage and dashboard load. A real customer-to-shopkeeper order test is still pending.
+- Supabase project is provisioned in Mumbai. The `jobs` Storage bucket is private and restricted to PDF uploads.
+- Active Supabase functions: `create-job`, `submit-job`, `cleanup` and `platform-admin`.
+- The no-payment/no-quota cleanup is committed to the development branch. Its latest automated test run must pass before the new Supabase migration and Edge Function updates are applied.
+- Platform administrator allow-list currently has no configured account. Bootstrap must be completed before the admin panel can be used.
+- Production is untouched: no merge to `master`, no production release and no production DNS change.
 
-1. Complete end-to-end multi-shop isolation, upload, expiry, cleanup and print workflow tests, including the full 1–3 file pipeline.
-2. Configure Supabase Auth Site URL, allowed redirects and production SMTP.
-3. Bootstrap the first platform administrator and validate platform shop controls.
-4. Add remaining shop profile/contact fields and improve monthly usage analytics.
-5. Configure billing only after payment-provider credentials and plans are supplied.
-6. Promote the tested release from preview to production.
+## Next development order
+
+1. Fix the remaining outdated tests and pass CI.
+2. Apply the reviewed Supabase migration and deploy the updated customer Edge Functions.
+3. Test one complete order: shop setup → QR scan → upload → queue token → dashboard → print status → customer tracking.
+4. Test two independent shops and verify cross-shop data/file isolation.
+5. Verify document editing, expiry, permanent deletion, admin suspension and PWA installation.
+6. Publish a versioned GitHub PWA/web ZIP prerelease only after the checks pass.
 
 ## Repository structure
 
-- `apps/web`: React + Vite web application.
-- `supabase/migrations`: PostgreSQL schema, RLS and Storage policies.
+- `apps/web`: React + Vite application.
+- `supabase/migrations`: database schema, RLS, Storage and RPC migrations.
 - `supabase/functions`: server-side Edge Functions.
-- `shared`: shared app constants.
-- `tests`: unit and database-oriented tests.
-- `docs/QR-SMART-PRINT-ROADMAP.md`: full product requirements and acceptance criteria.
+- `shared`: shared application constants.
+- `tests`: unit, authorization and database migration tests.
+- `docs/QR-SMART-PRINT-ROADMAP.md`: current product requirements and acceptance criteria.
 
 ## Local development
 
@@ -62,14 +67,14 @@ Requirements: Node.js 20+ and npm.
 npm ci
 ```
 
-Create a root `.env` file using `.env.example` and set:
+Create a root `.env` from `.env.example`:
 
 ```env
 VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
 ```
 
-Then run:
+Start the web application:
 
 ```bash
 npm run dev:web
@@ -77,18 +82,18 @@ npm run dev:web
 
 The Vite server starts at `http://localhost:5173`.
 
-For a local Supabase stack, install the Supabase CLI and Docker, then use the commands documented in the Supabase CLI reference and the project's Supabase configuration. Review migrations before applying them to any hosted project.
+Review database migrations before applying them to any hosted project. Never expose a Supabase service-role key in browser code or commit private credentials or customer documents.
 
-## Netlify deployment and app installation
+## Netlify and PWA releases
 
-The Vite app is configured for Netlify in the repository-root `netlify.toml`. Follow [Netlify deployment](docs/NETLIFY-DEPLOYMENT.md) to connect the development branch and add the two public Supabase environment variables.
+The repository-root `netlify.toml` configures the Vite build. Follow [Netlify deployment](docs/NETLIFY-DEPLOYMENT.md).
 
-QR SMART PRINT is an installable PWA, not a native APK or Windows EXE. Once the HTTPS site is deployed, Android users can install it from Chrome and Windows users can install it from Chrome or Edge. Follow [Android and Windows installation](docs/WEB-APP-INSTALL.md).
+After the HTTPS website is published:
+- Android users can install the PWA from Chrome.
+- Windows users can install it from Chrome or Edge.
 
-GitHub Actions' **CI** workflow creates a downloadable web preview ZIP after tests, the web build and typecheck succeed. Download it from **Actions → CI → Artifacts**. A versioned GitHub prerelease is published only for an approved development commit marked `[publish-preview]`. The ZIP contains the static web app; it is not a native installer.
-
-Never expose a Supabase service-role key in browser code. Never commit `.env`, private credentials or customer documents.
+GitHub Actions creates a downloadable web preview ZIP after tests, the production build and typecheck pass. A versioned prerelease is published only for an approved development commit marked `[publish-preview]`. The ZIP contains the static web application; it is not an APK or EXE.
 
 ## Licence
 
-This repository retains the upstream PrintMonk MIT licence and copyright notice. See [LICENSE](LICENSE). When redistributing substantial upstream-derived source, keep the required licence and attribution notice.
+This repository retains the upstream PrintMonk MIT licence and copyright notice. See [LICENSE](LICENSE).
