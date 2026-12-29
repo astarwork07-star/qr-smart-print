@@ -53,6 +53,8 @@ const hrefs = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map(m => m
 describe('routes', () => {
   it('maps every website path', () => {
     expect(parseRoute('/', '')).toEqual({ page: 'home' })
+    expect(parseRoute('/dashboard', '')).toEqual({ page: 'dashboard' })
+    expect(isPortalRoute(parseRoute('/dashboard', ''))).toBe(true)
     for (const p of ['features', 'how-it-works', 'pricing', 'download', 'security', 'docs']) {
       expect(parseRoute(`/${p}`, '')).toEqual({ page: 'marketing', name: p })
       expect(parseRoute(`/${p}/`, '')).toEqual({ page: 'marketing', name: p })
