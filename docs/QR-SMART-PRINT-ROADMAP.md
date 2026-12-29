@@ -10,6 +10,8 @@ A cloud-only, multi-shop SaaS platform for print shops, photocopy shops, cyber c
 - Shop suspension blocks new customer orders without deleting shop data or changing the owner's accepting-orders preference.
 - QR PNG generation currently uses the free QR Server image endpoint and sends it only the public shop URL.
 - Marketing pages and SEO metadata have been rewritten for the cloud-only browser product; outdated Windows installer, silent/automatic printing, UPI payment and old Vercel-domain claims were removed.
+- Added PWA manifest and 192/512 app icons so the hosted HTTPS website can be installed from Android Chrome and Windows Chrome/Edge; it remains one cloud web app, not separate APK/EXE builds.
+- Added GitHub Actions packaging for a downloadable web-preview ZIP and a manual workflow that can publish a versioned GitHub prerelease ZIP after tests and the production web build succeed.
 
 **Product direction:** customers scan a shop-specific QR code, upload documents and select print options. Shopkeepers manage the live queue in a browser dashboard, download documents and print manually using their existing printers.
 
@@ -118,6 +120,7 @@ The existing PrintMonk schema uses `shops` and `print_jobs`. We must inspect all
 - One shop cannot read, update or download another shop's records/documents.
 - The platform administrator can manage shops.
 - Production deployment passes a documented end-to-end test.
+- The HTTPS web app can be installed as a PWA on Android and Windows; its GitHub release ZIP is clearly labelled as a web build, not a native installer.
 
 ## Development safety rules
 
