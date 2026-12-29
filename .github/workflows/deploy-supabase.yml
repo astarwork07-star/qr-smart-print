@@ -47,7 +47,7 @@ jobs:
       SCOPE: ${{ inputs.scope }}
       CONFIRM: ${{ inputs.confirm }}
       # Every function in supabase/functions (keep in sync; CI checks it).
-      FUNCTIONS: create-job submit-job cleanup create-subscription billing-webhook ops-health platform-admin
+      FUNCTIONS: create-job submit-job cleanup ops-health platform-admin
     steps:
       - name: Check configuration and confirmation
         run: |
