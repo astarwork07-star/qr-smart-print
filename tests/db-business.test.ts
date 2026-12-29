@@ -1,5 +1,5 @@
-// Phase 5 database tests (real migrations, in-memory Postgres): payment
-// states, daily stats, the SQL/TS sheet formula, rollups and rollback.
+// Database tests for retained legacy business columns, private customer APIs,
+// daily rollups, the SQL/TS sheet formula and migration rollback.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -53,81 +53,21 @@ beforeAll(async () => {
 }, 60_000)
 afterAll(() => db.close())
 
-describe('payment states', () => {
-  it('a new job is unpaid; the customer can report payment with the token only', async () => {
+describe('customer payment surface is disabled', () => {
+  it('anonymous customers cannot claim payment through the retired RPC', async () => {
     const id = await job({ status: 'pending' })
-    expect((await pay(id)).payment_status).toBe('unpaid')
-    expect((await db.as<{ r: string | null }>(ANON, `select public.job_claim_payment($1, 'wrong-token-0123456789abcdef') r`, [id]))[0].r).toBeNull()
-    expect((await pay(id)).payment_status).toBe('unpaid')
-    expect((await db.as<{ r: string }>(ANON, `select public.job_claim_payment($1, $2) r`, [id, TOKEN]))[0].r).toBe('unverified')
-    expect(await pay(id)).toMatchObject({ payment_status: 'unverified', claimed: true, confirmed: false })
-    // Repeating the claim changes nothing.
-    expect((await db.as<{ r: string }>(ANON, `select public.job_claim_payment($1, $2) r`, [id, TOKEN]))[0].r).toBe('unverified')
-  })
-
-  it('customers cannot claim payment on rejected or unfinished uploads', async () => {
-    const rejected = await job({ status: 'rejected' })
-    const uploading = await job({ status: 'uploading' })
-    await db.as(ANON, `select public.job_claim_payment($1, $2)`, [rejected, TOKEN])
-    await db.as(ANON, `select public.job_claim_payment($1, $2)`, [uploading, TOKEN])
-    expect((await pay(rejected)).payment_status).toBe('unpaid')
-    expect((await pay(uploading)).payment_status).toBe('unpaid')
-  })
-
-  it('the shop confirms payment; amount defaults to the estimate; undo clears it', async () => {
-    const id = await job({ status: 'printed', estimate: 1250 })
-    await db.as(user(A), `update public.print_jobs set payment_status = 'paid', payment_method = 'upi' where id = $1`, [id])
-    expect(await pay(id)).toMatchObject({ payment_status: 'paid', payment_method: 'upi', payment_amount_paise: 1250, confirmed: true })
-    await db.as(user(A), `update public.print_jobs set payment_status = 'unpaid' where id = $1`, [id])
-    expect(await pay(id)).toMatchObject({ payment_status: 'unpaid', payment_method: null, payment_amount_paise: null, confirmed: false })
-  })
-
-  it('the shop records the amount actually received, even if it differs from the estimate', async () => {
-    const id = await job({ estimate: 1000 })
-    await db.as(user(A), `update public.print_jobs set payment_status = 'paid', payment_method = 'cash', payment_amount_paise = 800 where id = $1`, [id])
-    expect(await pay(id)).toMatchObject({ payment_amount_paise: 800, payment_method: 'cash' })
-  })
-
-  it('paid needs a method, and an amount when there is no estimate', async () => {
-    const noEstimate = await job({ estimate: null })
-    expect((await db.tryAs(user(A), `update public.print_jobs set payment_status = 'paid', payment_method = 'cash' where id = $1`, [noEstimate])).error).toMatch(/method and an amount/)
-    const id = await job({})
-    expect((await db.tryAs(user(A), `update public.print_jobs set payment_status = 'paid' where id = $1`, [id])).error).toMatch(/method and an amount/)
-  })
-
-  it('the shop cannot invent a customer claim, and cannot record payment before the upload finishes', async () => {
-    const id = await job({})
-    expect((await db.tryAs(user(A), `update public.print_jobs set payment_status = 'unverified' where id = $1`, [id])).error).toMatch(/only the customer/)
-    const up = await job({ status: 'uploading' })
-    expect((await db.tryAs(user(A), `update public.print_jobs set payment_status = 'paid', payment_method = 'cash' where id = $1`, [up])).error).toMatch(/before the upload/)
-  })
-
-  it('the shop cannot set confirmation times, estimates or claims directly', async () => {
-    const id = await job({})
-    for (const set of [`payment_confirmed_at = now()`, `payment_claimed_at = now()`, `estimated_paise = 1`, `selected_pages = 1`, `page_ranges = '1'`]) {
-      expect((await db.tryAs(user(A), `update public.print_jobs set ${set} where id = $1`, [id])).error, set).toMatch(/permission denied/)
-    }
-  })
-
-  it("another shop's owner cannot change payment, and anon cannot update at all", async () => {
-    const id = await job({ shop: 'biz-a' })
-    expect(await db.as(user(B), `update public.print_jobs set payment_status = 'paid', payment_method = 'cash' where id = $1 returning id`, [id])).toHaveLength(0)
-    expect((await db.tryAs(ANON, `update public.print_jobs set payment_status = 'paid' where id = $1`, [id])).error).toMatch(/permission denied/)
+    expect((await db.tryAs(ANON, `select public.job_claim_payment($1, $2)`, [id, TOKEN])).error).toMatch(/permission denied/)
     expect((await pay(id)).payment_status).toBe('unpaid')
   })
 
-  it('payment changes do not move updated_at (keeps the reprint window intact)', async () => {
-    const id = await job({})
-    const before = (await db.admin(`select updated_at from public.print_jobs where id = $1::uuid`, [id]))[0].updated_at
-    await db.as(user(A), `update public.print_jobs set payment_status = 'paid', payment_method = 'cash' where id = $1`, [id])
-    const after = (await db.admin(`select updated_at from public.print_jobs where id = $1::uuid`, [id]))[0].updated_at
-    expect(after).toEqual(before)
-  })
-
-  it('the customer status page sees payment state and the frozen estimate', async () => {
+  it('the customer status RPC does not expose price or payment data', async () => {
     const id = await job({ status: 'printed', estimate: 777 })
-    const rows = await db.as(ANON, `select payment_status, estimated_paise from public.job_status_public_v2($1, $2)`, [id, TOKEN])
-    expect(rows[0]).toEqual({ payment_status: 'unpaid', estimated_paise: 777 })
+    const rows = await db.as(ANON, `select * from public.job_status_public_v2($1, $2)`, [id, TOKEN])
+    expect(rows).toHaveLength(1)
+    expect(Object.keys(rows[0])).not.toContain('payment_status')
+    expect(Object.keys(rows[0])).not.toContain('estimated_paise')
+    expect(Object.keys(rows[0])).not.toContain('price_bw_paise')
+    expect(Object.keys(rows[0])).not.toContain('upi_vpa')
   })
 })
 
@@ -155,7 +95,7 @@ describe('daily stats', () => {
     await stats.as(user(A), `update public.print_jobs set payment_status = 'paid', payment_method = 'upi', payment_amount_paise = 2500 where id = $1`, [j1])
     // printed with a page range: 3 of 20 pages, 1 copy -> 3 sides, 3 sheets, est 600, unpaid (customer claimed)
     const j2 = await job({ status: 'printed', pages: 20, selected: 3, estimate: 600, createdAt: '2027-03-10T05:00:00Z' })
-    await stats.as(ANON, `select public.job_claim_payment($1, $2)`, [j2, TOKEN])
+    await stats.admin(`update public.print_jobs set payment_status = 'unverified', payment_claimed_at = now() where id = $1`, [j2])
     // printed without a price
     await job({ status: 'printed', pages: 2, estimate: null, createdAt: '2027-03-10T06:00:00Z' })
     // rejected and pending: received but not printed
