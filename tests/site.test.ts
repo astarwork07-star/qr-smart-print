@@ -54,6 +54,8 @@ describe('routes', () => {
   it('maps every website path', () => {
     expect(parseRoute('/', '')).toEqual({ page: 'home' })
     expect(parseRoute('/dashboard', '')).toEqual({ page: 'dashboard' })
+    expect(parseRoute('/platform-admin', '')).toEqual({ page: 'platform-admin' })
+    expect(isPortalRoute(parseRoute('/platform-admin', ''))).toBe(true)
     expect(isPortalRoute(parseRoute('/dashboard', ''))).toBe(true)
     for (const p of ['features', 'how-it-works', 'pricing', 'download', 'security', 'docs']) {
       expect(parseRoute(`/${p}`, '')).toEqual({ page: 'marketing', name: p })
