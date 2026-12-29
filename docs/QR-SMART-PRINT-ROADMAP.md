@@ -20,7 +20,7 @@ A cloud-only, multi-shop SaaS platform for print shops, photocopy shops, cyber c
 - Customers do not need an account.
 - Frontend: React + Vite (reusing the PrintMonk web foundation).
 - Backend: Supabase Auth, PostgreSQL, Storage, Realtime and Edge Functions.
-- Deployment: Vercel.
+- Deployment: Netlify for frontend hosting (preview first); Supabase remains the backend.
 - Source control: GitHub.
 - Start on free tiers; no paid APIs or upgrades without explicit approval.
 - Keep the upstream MIT licence and copyright notices when reusing PrintMonk code.
@@ -101,7 +101,7 @@ The existing PrintMonk schema uses `shops` and `print_jobs`. We must inspect all
 5. **Queue and dashboard:** atomic daily 3-digit tokens, Realtime queue, browser document access and manual status actions.
 6. **Privacy and cleanup:** enforce 10/30/60-minute retention and verified permanent deletion.
 7. **Platform admin:** shop management, suspension, analytics and usage limits.
-8. **Release hardening:** tenant-isolation tests, upload/expiry tests, accessibility, error handling and Vercel production deployment.
+8. **Release hardening:** tenant-isolation tests, upload/expiry tests, accessibility, error handling and Netlify production deployment.
 9. **Billing later:** add subscriptions only after core workflow and security are validated.
 
 ## First-release acceptance criteria
@@ -126,3 +126,10 @@ The existing PrintMonk schema uses `shops` and `print_jobs`. We must inspect all
 - Never deploy schema changes to production before reviewing the migration and RLS policies.
 - Never commit `.env`, private keys, service-role credentials or customer documents.
 - Start with free tiers and disclose relevant quotas/limitations.
+
+
+## Deployment migration note
+
+- Netlify configuration is provided in the repository root `netlify.toml`.
+- See [Netlify deployment](NETLIFY-DEPLOYMENT.md) for GitHub import, build settings and environment variables.
+- The existing Vercel project is retained until a Netlify preview is verified; no production domain or database changes are part of this migration.
