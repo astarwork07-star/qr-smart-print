@@ -55,9 +55,7 @@ A cloud-only, multi-shop SaaS platform for print shops, photocopy shops, cyber c
 - Email/password registration and email verification.
 - Shop profile creation, unique shop ID and QR route.
 - Each shop can access only its own orders and files.
-- Monthly usage tracking and plan limits.
 - Platform owner admin panel: list shops, suspend/reactivate accounts and inspect order counts; search, richer usage analytics and plan management remain future work.
-- Subscription payments are deferred until the core product is stable.
 
 ## Security and privacy requirements
 
@@ -80,12 +78,14 @@ A cloud-only, multi-shop SaaS platform for print shops, photocopy shops, cyber c
 - `jobs`: queue/order metadata and status.
 - `job_files`: metadata for each file in an order.
 - `daily_counters`: atomic per-shop daily token counter.
-- `plans`: free and paid plan definitions.
-- `subscriptions`: later subscription state and provider references.
 
 The existing PrintMonk schema uses `shops` and `print_jobs`. We must inspect all dependencies and implement an additive, tested migration strategy rather than blindly replacing or renaming those tables.
 
-## Explicitly out of scope for the first release
+## Explicitly out of scope for the product roadmap
+
+- Subscription plans, billing, payment collection and payment-provider integration.
+
+
 
 - Automatic printer control or desktop companion.
 - Customer payment gateway.
@@ -105,7 +105,6 @@ The existing PrintMonk schema uses `shops` and `print_jobs`. We must inspect all
 6. **Privacy and cleanup:** enforce 10/30/60-minute retention and verified permanent deletion.
 7. **Platform admin:** shop management, suspension, analytics and usage limits.
 8. **Release hardening:** tenant-isolation tests, upload/expiry tests, accessibility, error handling and Netlify production deployment.
-9. **Billing later:** add subscriptions only after core workflow and security are validated.
 
 ## First-release acceptance criteria
 
