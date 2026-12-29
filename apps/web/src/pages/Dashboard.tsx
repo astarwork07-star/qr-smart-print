@@ -3,12 +3,14 @@ import type { Session, User } from '@supabase/supabase-js'
 import { slugifyShopId } from '@rules'
 import { ownerClient, ownerConfigError } from '../lib/ownerClient'
 import { usePageMeta } from '../lib/meta'
-import { shopCustomerUrl, shopPosterHtml, shopQrImageUrl } from '../lib/shopQr'
+import { shopCustomerUrl, shopPosterHtml, shopQrFallbackImageUrl, shopQrImageUrl } from '../lib/shopQr'
 
 type Shop = {
   id: string
   name: string
   accepting_jobs: boolean
+  contact_phone: string | null
+  address: string | null
   created_at: string
 }
 
@@ -48,6 +50,8 @@ export default function Dashboard() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [shopName, setShopName] = useState('')
+  const [contactPhone, setContactPhone] = useState('')
+  const [shopAddress, setShopAddress] = useState('')
   const [shop, setShop] = useState<Shop | null>(null)
   const [shopReady, setShopReady] = useState(false)
   const [jobs, setJobs] = useState<Job[]>([])
@@ -80,11 +84,14 @@ export default function Dashboard() {
   const loadShop = useCallback(async (ownerId: string) => {
     const { data, error: queryError } = await ownerClient
       .from('shops')
-      .select('id,name,accepting_jobs,created_at')
+      .select('id,name,accepting_jobs,contact_phone,address,created_at')
       .eq('owner_id', ownerId)
       .maybeSingle()
     if (queryError) throw queryError
-    setShop(data as Shop | null)
+    const nextShop = data as Shop | null
+    setShop(nextShop)
+    setContactPhone(nextShop?.contact_phone ?? '')
+    setShopAddress(nextShop?.address ?? '')
   }, [])
 
   const loadJobs = useCallback(async (shopId: string) => {
@@ -315,6 +322,28 @@ export default function Dashboard() {
     }
   }
 
+  async function saveShopDetails() {
+    if (!shop) return
+    setBusy(true)
+    setError('')
+    setMessage('')
+    try {
+      const { data, error: updateError } = await ownerClient
+        .from('shops')
+        .update({ contact_phone: contactPhone.trim() || null, address: shopAddress.trim() || null })
+        .eq('id', shop.id)
+        .select('id,name,accepting_jobs,contact_phone,address,created_at')
+        .single()
+      if (updateError) throw updateError
+      setShop(data as Shop)
+      setMessage('Shop details saved and added to your QR poster.')
+    } catch (e) {
+      setError(readableError(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function copyShopUrl(url: string) {
     try {
       await navigator.clipboard.writeText(url)
@@ -324,7 +353,7 @@ export default function Dashboard() {
     }
   }
 
-  function printShopPoster(shopName: string, customerUrl: string, qrUrl: string) {
+  function printShopPoster(shopName: string, customerUrl: string, qrUrl: string, phone: string, address: string) {
     const poster = window.open('', '_blank')
     if (!poster) {
       setError('Your browser blocked the poster window. Allow pop-ups and try again.')
@@ -332,7 +361,7 @@ export default function Dashboard() {
     }
     poster.opener = null
     poster.document.open()
-    poster.document.write(shopPosterHtml(shopName, customerUrl, qrUrl))
+    poster.document.write(shopPosterHtml(shopName, customerUrl, qrUrl, phone, address))
     poster.document.close()
   }
 
@@ -392,6 +421,7 @@ export default function Dashboard() {
 
   const customerUrl = shopCustomerUrl(window.location.origin, shop.id)
   const qrUrl = shopQrImageUrl(customerUrl)
+  const qrFallbackUrl = shopQrFallbackImageUrl(customerUrl)
   const visibleJobs = jobs.filter(job => {
     if (filter === 'active') return ['pending', 'printing', 'uploading'].includes(job.status)
     if (filter === 'done') return job.status === 'printed'
@@ -417,17 +447,24 @@ export default function Dashboard() {
           <p className="owner-eyebrow">YOUR CUSTOMER ENTRY POINT</p>
           <h2 id="owner-qr-title">Shop QR code</h2>
           <p>Customers scan this code to upload documents and send print instructions to your queue.</p>
+          <div className="owner-qr-details-form">
+            <div className="owner-qr-details-heading"><strong>Shop details on poster</strong><span>Optional · visible to customers</span></div>
+            <label>Contact number<input type="tel" inputMode="tel" maxLength={24} placeholder="e.g. 98765 43210" value={contactPhone} onChange={e => setContactPhone(e.target.value)} /></label>
+            <label>Shop address<input maxLength={180} placeholder="Street, area, city" value={shopAddress} onChange={e => setShopAddress(e.target.value)} /></label>
+            <button className="owner-secondary" type="button" onClick={() => void saveShopDetails()} disabled={busy}>Save shop details</button>
+          </div>
           <label className="owner-shop-url">Customer link<input readOnly value={customerUrl} onFocus={e => e.currentTarget.select()} /></label>
           <div className="owner-qr-actions">
             <button className="owner-primary" type="button" onClick={() => void copyShopUrl(customerUrl)}>Copy shop link</button>
-            <button className="owner-secondary" type="button" onClick={() => printShopPoster(shop.name, customerUrl, qrUrl)}>Print QR poster</button>
+            <button className="owner-secondary" type="button" onClick={() => printShopPoster(shop.name, customerUrl, qrUrl, contactPhone, shopAddress)}>Print QR poster</button>
             <button className="owner-secondary" type="button" onClick={() => window.open(qrUrl, '_blank', 'noopener,noreferrer')}>Open QR image</button>
           </div>
           <p className="owner-qr-note">The QR code contains only your public shop link. Keep the poster at your counter.</p>
         </div>
         <div className="owner-qr-preview">
-          <img src={qrUrl} alt={'QR code for ' + shop.name + ' customer upload page'} loading="lazy" />
-          <span>Scan to send documents</span>
+          <img src={qrUrl} alt={'QR code for ' + shop.name + ' customer upload page'} loading="eager" onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = qrFallbackUrl }} />
+          <span>SCAN TO SEND DOCUMENTS</span>
+          <div className="owner-qr-shop-caption"><strong>{shop.name}</strong>{shop.address && <small>{shop.address}</small>}{shop.contact_phone && <small>Call: {shop.contact_phone}</small>}<small>Powered by QR SMART PRINT</small></div>
         </div>
       </section>
       <div className="owner-metrics">
