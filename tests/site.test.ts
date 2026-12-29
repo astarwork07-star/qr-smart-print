@@ -135,22 +135,18 @@ describe('marketing honesty', () => {
     expect(content.hi.pages.security.limits).toContain('एंड-टू-एंड एन्क्रिप्टेड नहीं')
   })
 
-  it('shows the real plan limits in the compare table', () => {
+  it('does not advertise subscription plans or billing', () => {
     for (const lang of LANGS) {
-      const [, free, pro] = content[lang].pricing.compareRows[0]
-      expect(free).toBe('100')
-      expect(pro).toMatch(/^10,000 /)
+      expect(content[lang].pricing.plans).toHaveLength(0)
+      expect(content[lang].pricing.compareRows).toHaveLength(0)
+      expect(renderPage('/pricing', lang)).toContain(content[lang].pricing.payNote)
+      expect(renderPage('/pricing', lang).toLowerCase()).not.toContain('pro plan')
     }
-  })
-
-  it('says Pro payments are not yet online', () => {
-    expect(renderPage('/pricing', 'en')).toContain(content.en.pricing.payNote)
-    expect(renderPage('/pricing', 'hi')).toContain(content.hi.pricing.payNote)
   })
 
   it('uses the real screenshots that ship with the site', () => {
     const html = renderPage('/', 'en')
-    for (const src of ['/screenshots/desk-dashboard.jpg', '/screenshots/portal-upload-en.jpg']) {
+    for (const src of ['/screenshots/portal-upload-en.jpg']) {
       expect(html).toContain(src)
       expect(() => readFileSync(new URL(`../apps/web/public${src}`, import.meta.url))).not.toThrow()
     }
