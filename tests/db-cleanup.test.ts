@@ -16,6 +16,9 @@ async function job(opts: { status: string; createdAgo?: string; updatedAgo?: str
              now() - $4::interval, now() + $5::interval, case when $6 then now() end)`,
     [id, path, opts.status, opts.createdAgo ?? '0 minutes', opts.expiresIn ?? '24 hours', opts.fileDeleted ?? false],
   )
+  // The retention trigger intentionally overrides expires_at on insert. Set the
+  // fixture's requested expiry afterwards so cleanup boundary cases are deterministic.
+  await db.admin(`update public.print_jobs set expires_at = now() + $2::interval where id = $1::uuid`, [id, opts.expiresIn ?? '24 hours'])
   // The status trigger stamps updated_at; set it afterwards as superuser.
   if (opts.updatedAgo) {
     await db.admin(`alter table public.print_jobs disable trigger print_jobs_transition`)
