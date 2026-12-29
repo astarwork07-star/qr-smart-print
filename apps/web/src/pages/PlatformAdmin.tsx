@@ -7,8 +7,6 @@ type AdminShop = {
   id: string
   name: string
   accepting_jobs: boolean
-  plan: string
-  plan_expires_at: string | null
   created_at: string
   last_seen_at: string | null
   suspended_at: string | null
@@ -108,7 +106,7 @@ export default function PlatformAdmin() {
   )
 
   const suspended = shops.filter(shop => Boolean(shop.suspended_at)).length
-  const pro = shops.filter(shop => shop.plan === 'pro').length
+  const active = shops.filter(shop => !shop.suspended_at).length
 
   return (
     <section className="owner-dashboard platform-admin">
@@ -121,7 +119,7 @@ export default function PlatformAdmin() {
       <div className="owner-metrics">
         <article><span>Registered shops</span><strong>{shops.length}</strong></article>
         <article><span>Suspended</span><strong>{suspended}</strong></article>
-        <article><span>Pro plan records</span><strong>{pro}</strong></article>
+        <article><span>Active shops</span><strong>{active}</strong></article>
       </div>
       <div className="owner-queue-head"><div><h2>Registered shops</h2><p className="owner-muted">Showing up to 200 newest shop records.</p></div><button className="owner-secondary" onClick={() => void loadShops()} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</button></div>
       {shops.length === 0 && !loading ? <div className="owner-empty"><strong>No shops found</strong><p>Registered shops will appear here.</p></div> : (
@@ -129,7 +127,7 @@ export default function PlatformAdmin() {
           {shops.map(shop => (
             <article className="owner-admin-shop" key={shop.id}>
               <div className="owner-admin-shop-head"><div><strong>{shop.name}</strong><p>{shop.id}</p></div><span className={'owner-status ' + (shop.suspended_at ? 'rejected' : shop.accepting_jobs ? 'printed' : 'pending')}>{shop.suspended_at ? 'Suspended' : shop.accepting_jobs ? 'Accepting orders' : 'Paused by owner'}</span></div>
-              <div className="owner-order-meta"><span>Plan: {shop.plan || 'free'}</span><span>Orders: {shop.order_count}</span><span>Created: {dateLabel(shop.created_at)}</span><span>Last active: {dateLabel(shop.last_seen_at)}</span></div>
+              <div className="owner-order-meta"><span>Orders: {shop.order_count}</span><span>Created: {dateLabel(shop.created_at)}</span><span>Last active: {dateLabel(shop.last_seen_at)}</span></div>
               {shop.suspension_reason && <p className="owner-admin-reason">Reason: {shop.suspension_reason}</p>}
               <div className="owner-order-actions">
                 {shop.suspended_at ? <button className="owner-primary small" disabled={busyShop === shop.id} onClick={() => void setSuspended(shop, false)}>Reactivate shop</button> : <button className="owner-danger small" disabled={busyShop === shop.id} onClick={() => void setSuspended(shop, true)}>Suspend shop</button>}
