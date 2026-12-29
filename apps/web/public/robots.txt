@@ -2,6 +2,7 @@
 User-agent: *
 Disallow: /s/
 Disallow: /j/
+Disallow: /dashboard
 Allow: /
 
 Sitemap: https://qr-print-omega.vercel.app/sitemap.xml
