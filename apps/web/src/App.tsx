@@ -9,6 +9,7 @@ import { isPortalRoute, parseRoute, type Route } from './lib/routes'
 import { content } from './marketing/content'
 import { Docs, Download, Features, Home, HowItWorks, NotFound, Pricing, Security, UseCase } from './marketing/pages'
 import Legal from './pages/Legal'
+import AdPlacement from './components/AdPlacement'
 import { site } from './site'
 
 // The customer portal (Supabase client, pdf-lib) loads only on /s and /j.
@@ -101,6 +102,10 @@ export default function App() {
           <NotFound lang={i18n.lang} />
         )}
       </main>
+      {route.page === 'home' || route.page === 'marketing' || route.page === 'use-case' ? <AdPlacement placement="marketing" /> : null}
+      {route.page === 'dashboard' ? <AdPlacement placement="shop-dashboard" /> : null}
+      {route.page === 'shop' ? <AdPlacement placement="customer-upload" /> : null}
+      {route.page === 'job' ? <AdPlacement placement="customer-status" /> : null}
       <SiteFooter c={c} minimal={portal} />
     </div>
   )
