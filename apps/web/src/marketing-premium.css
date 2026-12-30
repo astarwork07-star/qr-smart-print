@@ -340,3 +340,11 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .hero-visual::before, .hero-visual::after, .cta-band::after, .cta-section::after { animation: none !important; }
 }
+
+/* QR SMART PRINT: lightweight, free motion accents (no external video dependency). */
+.owner-qr-preview { position: relative; isolation: isolate; overflow: hidden; }
+.owner-qr-preview::before { content: ""; position: absolute; inset: 8% 12%; z-index: -1; border-radius: 28px; background: radial-gradient(circle, rgb(246 145 74 / .2), transparent 68%); animation: qsp-qr-glow 5s ease-in-out infinite; pointer-events: none; }
+.owner-qr-preview img { display: block; position: relative; background: #fff; padding: 12px; border-radius: 18px; box-shadow: 0 16px 44px rgb(71 42 24 / .12); animation: qsp-qr-float 6s ease-in-out infinite; }
+@keyframes qsp-qr-glow { 0%,100% { transform: scale(.92); opacity: .55; } 50% { transform: scale(1.08); opacity: 1; } }
+@keyframes qsp-qr-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@media (prefers-reduced-motion: reduce) { .owner-qr-preview::before, .owner-qr-preview img { animation: none !important; } }
