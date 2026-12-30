@@ -110,52 +110,6 @@ async function handle(req: Request, cors: Record<string, string>): Promise<Respo
   }
 
 
-  if (body.action === 'list_ads') {
-    const { data, error } = await admin.from('advertisements').select('*').order('created_at', { ascending: false }).limit(200)
-    if (error) return errorResponse(500, 'Could not load advertisements', cors)
-    return json(200, { advertisements: data ?? [] }, cors)
-  }
-
-  if (body.action === 'create_ad') {
-    const fields = ['advertiser_name', 'title', 'description', 'image_url', 'target_url', 'placement'] as const
-    if (fields.some(key => typeof body[key] !== 'string')) return errorResponse(400, 'Complete all advertisement fields', cors)
-    const placement = body.placement
-    if (!['marketing', 'shop-dashboard', 'customer-upload', 'customer-status'].includes(String(placement))) return errorResponse(400, 'Invalid placement', cors)
-    const imageUrl = String(body.image_url)
-    const targetUrl = String(body.target_url)
-    if (!imageUrl.startsWith('https://') || !targetUrl.startsWith('https://')) return errorResponse(400, 'Use secure HTTPS links for the image and destination', cors)
-    const startsAt = typeof body.starts_at === 'string' && body.starts_at ? body.starts_at : new Date().toISOString()
-    const endsAt = typeof body.ends_at === 'string' && body.ends_at ? body.ends_at : null
-    const { data, error } = await admin.from('advertisements').insert({
-      advertiser_name: String(body.advertiser_name).trim(),
-      title: String(body.title).trim(),
-      description: String(body.description).trim().slice(0, 240),
-      image_url: imageUrl,
-      target_url: targetUrl,
-      placement,
-      starts_at: startsAt,
-      ends_at: endsAt,
-      is_active: false,
-    }).select('*').single()
-    if (error) return errorResponse(400, 'Could not create advertisement. Check the fields and dates.', cors)
-    return json(200, { advertisement: data }, cors)
-  }
-
-  if (body.action === 'set_ad_active') {
-    if (typeof body.adId !== 'string' || typeof body.active !== 'boolean') return errorResponse(400, 'Invalid advertisement update', cors)
-    const { data, error } = await admin.from('advertisements').update({ is_active: body.active, updated_at: new Date().toISOString() }).eq('id', body.adId).select('*').maybeSingle()
-    if (error) return errorResponse(500, 'Could not update advertisement', cors)
-    if (!data) return errorResponse(404, 'Advertisement not found', cors)
-    return json(200, { advertisement: data }, cors)
-  }
-
-  if (body.action === 'delete_ad') {
-    if (typeof body.adId !== 'string') return errorResponse(400, 'Invalid advertisement', cors)
-    const { error } = await admin.from('advertisements').delete().eq('id', body.adId)
-    if (error) return errorResponse(500, 'Could not delete advertisement', cors)
-    return json(200, { success: true }, cors)
-  }
-
   return errorResponse(400, 'Unsupported action', cors)
 }
 
