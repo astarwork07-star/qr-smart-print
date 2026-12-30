@@ -1580,3 +1580,275 @@ main:focus {
 .document-editor-foot{display:flex;justify-content:space-between;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid #e2e8f0}
 .document-editor-note{margin:12px 0 0;color:#64748b;font-size:.76rem;line-height:1.5}
 @media(max-width:560px){.document-editor-backdrop{padding:8px;place-items:start center}.document-editor{max-height:96vh;padding:16px;border-radius:15px}.document-editor-page{grid-template-columns:1fr}.document-editor-page-number{display:flex;justify-content:flex-start;gap:8px}.document-editor-page-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.document-editor-page-tools button{width:100%}.document-editor-page-state{grid-column:1}.document-editor-summary{align-items:flex-start;flex-direction:column}.document-editor-head{align-items:flex-start}}
+
+
+/* QR SMART PRINT warm premium theme — presentation-only overrides.
+   Existing components, routes, states and workflows remain unchanged. */
+:root {
+  --bg: #fff9f2;
+  --surface: #ffffff;
+  --text: #242424;
+  --muted: #71685f;
+  --border: #f0e2d5;
+  --accent: #f47b35;
+  --accent-hover: #dc6422;
+  --accent-text: #ffffff;
+  --info: #b95018;
+  --info-bg: #fff0e5;
+  --primary-50: #fff0e5;
+  --primary-100: #ffdfc9;
+  --navy: #29231f;
+  --navy-2: #4a4038;
+  --radius: 16px;
+  --radius-lg: 22px;
+  --shadow-sm: 0 2px 8px rgb(78 48 25 / 0.05);
+  --shadow-md: 0 12px 30px -18px rgb(78 48 25 / 0.22);
+  --shadow-lg: 0 24px 52px -24px rgb(78 48 25 / 0.25);
+  accent-color: #f47b35;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.site-header {
+  background: rgb(255 249 242 / 0.9);
+  border-bottom-color: #f0e2d5;
+}
+
+.main-nav a:hover,
+.main-nav a[aria-current='page'] {
+  background: #fff0e5;
+  color: #b95018;
+}
+
+.btn-primary {
+  background: #f47b35;
+  box-shadow: 0 8px 18px -9px rgb(220 100 34 / 0.65);
+}
+
+.btn-primary:hover {
+  background: #dc6422;
+}
+
+.btn-secondary {
+  background: #fff;
+  color: #29231f;
+  border-color: #ead8c8;
+}
+
+.btn-secondary:hover {
+  border-color: #f47b35;
+  color: #b95018;
+}
+
+.hero {
+  background:
+    radial-gradient(850px 420px at 88% 0%, rgb(244 123 53 / 0.15), transparent 62%),
+    radial-gradient(620px 320px at 0% 8%, rgb(255 221 196 / 0.48), transparent 65%),
+    #fff9f2;
+}
+
+.page-hero {
+  background: radial-gradient(900px 360px at 82% -20%, rgb(244 123 53 / 0.14), transparent 62%);
+}
+
+.hero h1,
+.page-hero h1,
+.section-head h2,
+.plan-price {
+  color: #29231f;
+}
+
+.lead,
+.feature p,
+.step-card p {
+  color: #5f554d;
+}
+
+.ds-card,
+.card,
+.step-card,
+.shot-frame {
+  border-color: #f0e2d5;
+  box-shadow: var(--shadow-sm);
+}
+
+.ds-card:hover,
+.step-card:hover {
+  border-color: #edc5a8;
+  box-shadow: var(--shadow-md);
+}
+
+.icon-badge,
+.hero-customer {
+  background: #fff0e5;
+  color: #a94714;
+}
+
+.section-navy {
+  background:
+    radial-gradient(900px 380px at 15% 0%, rgb(244 123 53 / 0.18), transparent 60%),
+    #29231f;
+}
+
+.section-navy .eyebrow {
+  color: #ffb17e;
+}
+
+.section-navy .icon-badge {
+  background: rgb(244 123 53 / 0.18);
+  color: #ffb17e;
+}
+
+.plan-featured {
+  border-color: #f47b35;
+  box-shadow: 0 16px 40px -18px rgb(220 100 34 / 0.35);
+}
+
+.dropzone {
+  background: #fffaf5;
+  border-color: #e9cbb5;
+}
+
+.field input:focus,
+select:focus,
+input:focus-visible,
+textarea:focus-visible {
+  border-color: #f47b35;
+  outline-color: #f47b35;
+  box-shadow: 0 0 0 3px rgb(244 123 53 / 0.14);
+}
+
+.primary {
+  background: #f47b35;
+}
+
+.primary:hover:not(:disabled) {
+  background: #dc6422;
+}
+
+.link-button,
+.text-link {
+  color: #b95018;
+}
+
+.status-card.info {
+  color: #91400f;
+  background: #fff0e5;
+}
+
+:focus-visible {
+  outline-color: #c75a1d;
+}
+
+.owner-page,
+.owner-dashboard {
+  color: #29231f;
+  background: #fff9f2;
+}
+
+.owner-auth-card,
+.owner-qr-panel,
+.owner-order,
+.owner-metrics article,
+.owner-empty {
+  border-color: #f0e2d5;
+  box-shadow: 0 8px 28px rgb(78 48 25 / 0.06);
+}
+
+.owner-mark {
+  background: #fff0e5;
+  color: #b95018;
+}
+
+.owner-eyebrow {
+  color: #b95018;
+}
+
+.owner-primary {
+  background: #f47b35;
+  border-color: #f47b35;
+  color: #fff;
+}
+
+.owner-primary:hover:not(:disabled) {
+  background: #dc6422;
+  border-color: #dc6422;
+}
+
+.owner-secondary {
+  background: #fff;
+  border-color: #ead8c8;
+  color: #493b31;
+}
+
+.owner-secondary:hover:not(:disabled) {
+  border-color: #f47b35;
+  color: #a94714;
+  background: #fff8f2;
+}
+
+.owner-form input,
+.owner-qr-details-form input,
+.owner-shop-url input,
+.owner-queue-options select {
+  border-color: #ead8c8;
+  background: #fff;
+}
+
+.owner-order,
+.owner-qr-panel,
+.owner-auth-card,
+.owner-metrics article,
+.owner-empty {
+  border-radius: 18px;
+}
+
+.owner-status.pending,
+.owner-status.uploading,
+.owner-status.printing {
+  background: #fff0e5;
+  color: #91400f;
+}
+
+.owner-filters button.active {
+  background: #f47b35;
+  border-color: #f47b35;
+  color: #fff;
+}
+
+.owner-dot.live {
+  background: #15966b;
+}
+
+@media (hover: hover) {
+  .btn,
+  .primary,
+  .secondary,
+  .owner-primary,
+  .owner-secondary {
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+  }
+
+  .owner-dashboard {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .owner-order-actions > button {
+    min-height: 42px;
+  }
+}
