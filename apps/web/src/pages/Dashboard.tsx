@@ -503,7 +503,7 @@ export default function Dashboard() {
           <p className="owner-qr-note">The QR code contains only your public shop link. Keep the poster at your counter.</p>
         </div>
         <div className="owner-qr-preview">
-          <img src={qrUrl} alt={'QR code for ' + shop.name + ' customer upload page'} loading="eager" onError={e => { e.currentTarget.onerror = null; e.currentTarget.src = qrFallbackUrl }} />
+          <img src={qrUrl} alt={'QR code for ' + shop.name + ' customer upload page'} loading="eager" referrerPolicy="no-referrer" onError={e => { const image = e.currentTarget; if (image.dataset.fallbackTried !== 'yes') { image.dataset.fallbackTried = 'yes'; image.src = qrFallbackUrl } else { image.style.visibility = 'hidden'; image.alt = 'QR image could not load. Use the customer link above.' } }} />
           <span>SCAN TO SEND DOCUMENTS</span>
           <div className="owner-qr-shop-caption"><strong>{shop.name}</strong>{shop.address && <small>{shop.address}</small>}{shop.contact_phone && <small>Call: {shop.contact_phone}</small>}<small>Powered by QR SMART PRINT</small></div>
         </div>
