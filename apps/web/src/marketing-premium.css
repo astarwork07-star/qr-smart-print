@@ -348,3 +348,53 @@ body {
 @keyframes qsp-qr-glow { 0%,100% { transform: scale(.92); opacity: .55; } 50% { transform: scale(1.08); opacity: 1; } }
 @keyframes qsp-qr-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 @media (prefers-reduced-motion: reduce) { .owner-qr-preview::before, .owner-qr-preview img { animation: none !important; } }
+
+
+/* Free product-motion pass: dashboard, QR scan and order queue. */
+.owner-dashboard { animation: qsp-dashboard-enter .65s cubic-bezier(.2,.7,.2,1) both; }
+.owner-dashboard-head, .owner-shop-tools, .owner-qr-panel, .owner-metrics, .owner-queue-head, .owner-queue-controls {
+  animation: qsp-dashboard-enter .6s cubic-bezier(.2,.7,.2,1) both;
+}
+.owner-shop-tools { animation-delay: .06s; }
+.owner-qr-panel { animation-delay: .12s; }
+.owner-metrics { animation-delay: .18s; }
+.owner-queue-head { animation-delay: .24s; }
+.owner-queue-controls { animation-delay: .28s; }
+.owner-qr-preview { border-radius: 24px; }
+.owner-qr-preview::after {
+  content: ""; position: absolute; z-index: 1; left: 12%; right: 12%; top: 12%;
+  height: 2px; border-radius: 99px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(244 119 53 / .9), #fff, rgb(244 119 53 / .9), transparent);
+  box-shadow: 0 0 14px rgb(244 119 53 / .55);
+  animation: qsp-qr-scan 3.8s ease-in-out infinite;
+}
+.owner-qr-preview > span { display: inline-block; animation: qsp-label-breathe 2.8s ease-in-out infinite; }
+.owner-metrics article, .owner-order {
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.owner-metrics article:hover, .owner-order:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 15px 34px rgb(64 42 27 / .09);
+}
+.owner-order { animation: qsp-dashboard-enter .45s ease both; }
+.owner-order:nth-child(2) { animation-delay: .04s; }
+.owner-order:nth-child(3) { animation-delay: .08s; }
+.owner-order:nth-child(4) { animation-delay: .12s; }
+.owner-order:nth-child(5) { animation-delay: .16s; }
+.owner-status.pending, .owner-dot.live { animation: qsp-status-pulse 2.4s ease-in-out infinite; }
+.owner-dashboard button { transition: transform .18s ease, box-shadow .18s ease, filter .18s ease; }
+.owner-dashboard button:hover:not(:disabled) { transform: translateY(-1px); filter: saturate(1.08); }
+.owner-dashboard button:active:not(:disabled) { transform: translateY(0) scale(.985); }
+@keyframes qsp-dashboard-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes qsp-qr-scan { 0%, 100% { transform: translateY(0); opacity: 0; } 12%, 82% { opacity: .9; } 50% { transform: translateY(220px); opacity: .7; } }
+@keyframes qsp-label-breathe { 0%,100% { opacity: .78; } 50% { opacity: 1; } }
+@keyframes qsp-status-pulse { 0%,100% { filter: drop-shadow(0 0 0 rgb(45 160 105 / 0)); } 50% { filter: drop-shadow(0 0 5px rgb(45 160 105 / .28)); } }
+@media (max-width: 760px) { .owner-qr-preview::after { animation-duration: 4.6s; } }
+@media (prefers-reduced-motion: reduce) {
+  .owner-dashboard, .owner-dashboard-head, .owner-shop-tools, .owner-qr-panel,
+  .owner-metrics, .owner-queue-head, .owner-queue-controls, .owner-order,
+  .owner-qr-preview::after, .owner-qr-preview > span, .owner-status.pending, .owner-dot.live {
+    animation: none !important;
+  }
+  .owner-metrics article, .owner-order, .owner-dashboard button { transition: none !important; }
+}
