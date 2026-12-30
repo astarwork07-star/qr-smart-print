@@ -2009,3 +2009,56 @@ textarea:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Sponsored placements — compact and visually separate from core workflows. */
+.sponsored-placement,
+.adsense-placement {
+  width: min(100% - 32px, 1160px);
+  margin: 18px auto;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.sponsored-label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.sponsored-placement a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+.sponsored-placement img {
+  width: 112px;
+  height: 72px;
+  flex: 0 0 112px;
+  border-radius: 9px;
+  object-fit: cover;
+  background: var(--bg);
+}
+.sponsored-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+.sponsored-copy strong { font-size: .92rem; }
+.sponsored-copy span,
+.sponsored-copy small { color: var(--muted); font-size: .8rem; }
+.ads-form { padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.ads-form h3 { margin: 0; font-size: 1rem; }
+.ads-form textarea { min-height: 76px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; font: inherit; resize: vertical; }
+.ads-date-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 560px) {
+  .ads-date-grid { grid-template-columns: 1fr; }
+  .sponsored-placement img { width: 88px; height: 68px; flex-basis: 88px; }
+}
