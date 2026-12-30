@@ -1,101 +1,192 @@
-# QR SMART PRINT
+<!-- QR SMART PRINT | Repository landing page -->
+<p align="center">
+  <img src="assets/repository-banner.svg" alt="QR SMART PRINT — Scan, Upload, Print" width="100%" />
+</p>
 
-**Scan. Upload. Print.** A cloud-only, multi-shop QR printing platform for photocopy shops, printing shops, cyber cafés, CSC centres and stationery shops.
+<h1 align="center">QR SMART PRINT</h1>
 
-Customers scan a shop-specific QR code, upload documents and choose print settings. Shopkeepers manage a live browser queue, open the documents and print manually using their existing printer.
+<p align="center">
+  <strong>Scan. Upload. Print.</strong><br/>
+  A simpler digital order queue for local print shops.
+</p>
 
-## Agreed product scope
+<p align="center">
+  <a href="https://qr-smart-print-virid.vercel.app/"><strong>🌐 Open live platform</strong></a>
+  ·
+  <a href="https://github.com/astarwork07-star/qr-smart-print/issues">Report an issue</a>
+  ·
+  <a href="https://github.com/astarwork07-star/qr-smart-print/pulls">Contribute</a>
+</p>
 
-- Cloud-only web application. No Windows desktop companion or automatic printer control.
-- Installable PWA for Android and Windows browsers; not a native APK or EXE.
-- Shopkeeper email/password accounts and independent shop workspaces.
-- No customer account required.
-- Shop-specific QR code, upload URL and printable A4 poster.
-- Customer uploads: 1–3 PDF/JPG/PNG files, maximum 15 MB per original file.
-- Print options: copies, black-and-white/colour, paper and single/double-sided printing.
-- Optional customer instructions and 10/30/60-minute document retention.
-- Three-digit per-shop daily queue token and customer status tracking.
-- Shopkeeper dashboard with live queue, status actions, document access, sound alerts and shop settings.
-- PDF/photo editing for customers before submission and shopkeepers from the dashboard.
-- Private Supabase Storage, short-lived signed links, server-side validation, RLS tenant isolation and scheduled deletion.
-- No customer payment processing, UPI links, automatic price estimates, subscription plans, billing or monthly order quotas. Customers arrange payment directly with the shopkeeper outside this application.
+<p align="center">
+  <img alt="React" src="https://img.shields.io/badge/React-Frontend-149ECA?style=flat-square&logo=react&logoColor=white"/>
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-Build-646CFF?style=flat-square&logo=vite&logoColor=white"/>
+  <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Backend-3FCF8E?style=flat-square&logo=supabase&logoColor=white"/>
+  <img alt="Vercel" src="https://img.shields.io/badge/Hosted_on-Vercel-111111?style=flat-square&logo=vercel&logoColor=white"/>
+  <img alt="License" src="https://img.shields.io/badge/License-MIT-2563EB?style=flat-square"/>
+</p>
 
-## Technology
+---
 
-- Frontend: React + Vite.
-- Backend: Supabase Auth, PostgreSQL, Storage, Realtime and Edge Functions.
-- Hosting: Netlify.
-- Source and release workflow: GitHub.
+## ✨ What is QR SMART PRINT?
 
-We are targeting a ₹0 software budget and free tiers. Hosting and database free-tier limits still apply. No paid upgrades or APIs without explicit approval.
+QR SMART PRINT is a cloud-based, multi-shop printing platform built for photocopy centres, printing shops, cyber cafés, CSC centres and stationery stores.
 
-## Current development status — 29 December 2026
+Each shop gets its own QR code. Customers scan it, upload their documents and select print preferences from their phone. The shopkeeper receives the order in a live dashboard and handles printing manually with the shop's existing printer.
 
-- Repository: `astarwork07-star/qr-smart-print`.
-- Active branch: `qr-smart-print-dev`; draft PR #1 remains open.
-- Netlify preview: https://qr-smart-print-app.netlify.app/
-- The owner confirmed the homepage and dashboard load. A real customer-to-shopkeeper order test is still pending.
-- First GitHub preview release published: [v0.1.0-preview.135](https://github.com/astarwork07-star/qr-smart-print/releases/tag/v0.1.0-preview.135). Download [the PWA web ZIP](https://github.com/astarwork07-star/qr-smart-print/releases/download/v0.1.0-preview.135/qr-smart-print-web-preview.zip); it is not an APK or EXE.
-- Supabase project is provisioned in Mumbai. The `jobs` Storage bucket is private and restricted to PDF uploads.
-- Active Supabase functions: `create-job`, `submit-job`, `cleanup` and `platform-admin`.
-- The no-payment/no-quota cleanup is committed and deployed to the development backend. Supabase migration `20261229115547` is applied; public price/UPI/payment values are redacted, and customer payment-claim plus plan/quota RPC access is revoked.
-- Updated Edge Functions are active: `create-job` v3, `submit-job` v2 and `platform-admin` v2; `cleanup` v1 remains active.
-- Platform administrator allow-list currently has no configured account. Bootstrap must be completed before the admin panel can be used.
-- Latest GitHub CI passed: 280 tests across 19 files, production web build, TypeScript checks, PWA ZIP packaging/upload.
-- Production is untouched: no merge to `master`, no production release and no production DNS change.
+**No customer account. No WhatsApp file forwarding. No separate customer app installation.**
 
-## Next development order
+## 🔄 How it works
 
-1. Test one complete order: shop setup → QR scan → upload → queue token → dashboard → print status → customer tracking.
-2. Test two independent shops and verify cross-shop data/file isolation.
-3. Verify document editing, expiry, permanent deletion, admin suspension and PWA installation.
-4. Bootstrap the first platform administrator and verify restricted admin access.
-5. Publish a versioned GitHub PWA/web ZIP prerelease only after end-to-end and security checks pass.
+1. **Shop creates its workspace** and shares its unique QR code.
+2. **Customer scans the QR code** using a phone camera.
+3. **Customer uploads documents** and chooses the required print settings.
+4. **A queue token is generated** so the customer can track the request.
+5. **Shopkeeper manages the order** from the shop dashboard and prints using the existing printer.
+6. **The customer checks the order status** using the tracking link.
 
-## Repository structure
+## 🚀 Platform capabilities
 
-- `apps/web`: React + Vite application.
-- `supabase/migrations`: database schema, RLS, Storage and RPC migrations.
-- `supabase/functions`: server-side Edge Functions.
-- `shared`: shared application constants.
-- `tests`: unit, authorization and database migration tests.
-- `docs/QR-SMART-PRINT-ROADMAP.md`: current product requirements and acceptance criteria.
+| Area | Included capabilities |
+| --- | --- |
+| Shop workspaces | Individual shop accounts and isolated shop workspaces |
+| QR ordering | Shop-specific QR code, upload link and printable poster |
+| Customer uploads | PDF, JPG and PNG files; 1–3 files per order, up to 15 MB per original file |
+| Print preferences | Copies, colour or black-and-white, paper size and single- or double-sided |
+| Order queue | Daily shop-specific queue token, live dashboard and status updates |
+| Customer tracking | Order status page without creating an account |
+| Shop controls | Document access, order actions, sound alerts and shop settings |
+| Document handling | Customer-side and shop-side document editing, private storage and scheduled retention |
 
-## Local development
+## 🛡️ Privacy and security
 
-Requirements: Node.js 20+ and npm.
+Customer documents can contain sensitive information. The platform is designed to keep those files private.
+
+- Supabase Storage uses a private bucket.
+- Short-lived signed links control document access.
+- Server-side validation checks incoming uploads.
+- Supabase Row Level Security (RLS) supports shop-to-shop data isolation.
+- Scheduled cleanup removes documents according to the configured retention policy.
+- Never place service-role keys, private credentials or customer documents in the repository.
+
+Security depends on correct backend configuration and deployment. Review the security documentation and test tenant isolation before handling real customer documents.
+
+## 🧰 Technology
+
+- **Frontend:** React, TypeScript and Vite
+- **Backend:** Supabase Auth, PostgreSQL, Storage, Realtime and Edge Functions
+- **Hosting:** Vercel
+- **Source control and automation:** GitHub and GitHub Actions
+
+The project is designed around free-tier services and a **₹0 software budget target**. Provider free-tier limits apply. Paid services, upgrades and APIs should not be enabled without explicit approval.
+
+## 📁 Repository map
+
+```text
+qr-smart-print/
+├── apps/
+│   └── web/                  # Customer portal and shop dashboard
+├── supabase/
+│   ├── migrations/           # Database schema, RLS and storage policies
+│   └── functions/            # Server-side order and admin functions
+├── shared/                   # Shared application constants and utilities
+├── tests/                    # Automated tests
+├── docs/                     # Product, setup and deployment documentation
+├── assets/
+│   └── repository-banner.svg # GitHub README banner
+├── .github/
+│   └── workflows/            # CI and Android build automation
+├── .env.example              # Environment variable template
+└── package.json              # Workspace scripts and dependencies
+```
+
+## ⚙️ Run locally
+
+### Requirements
+
+- Node.js 20 or newer
+- npm
+- A Supabase project for a connected backend
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/astarwork07-star/qr-smart-print.git
+cd qr-smart-print
+```
+
+### 2. Install dependencies
 
 ```bash
 npm ci
 ```
 
-Create a root `.env` from `.env.example`:
+### 3. Configure environment variables
+
+Copy `.env.example` to `.env` in the repository root and add your Supabase project URL and publishable/anon key:
 
 ```env
 VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
 ```
 
-Start the web application:
+Use only the browser-safe publishable/anon key in frontend configuration. **Never use a Supabase service-role key in the web app.**
+
+### 4. Start the web app
 
 ```bash
 npm run dev:web
 ```
 
-The Vite server starts at `http://localhost:5173`.
+Open the local Vite URL shown in your terminal (normally `http://localhost:5173`).
 
-Review database migrations before applying them to any hosted project. Never expose a Supabase service-role key in browser code or commit private credentials or customer documents.
+> Before applying database migrations or Edge Functions to a hosted project, review the deployment guide and confirm that you are targeting the intended Supabase project.
 
-## Netlify and PWA releases
+## 📚 Documentation
 
-The repository-root `netlify.toml` configures the Vite build. Follow [Netlify deployment](docs/NETLIFY-DEPLOYMENT.md).
+- [Project roadmap and requirements](docs/QR-SMART-PRINT-ROADMAP.md)
+- [Netlify deployment notes](docs/NETLIFY-DEPLOYMENT.md)
 
-After the HTTPS website is published:
-- Android users can install the PWA from Chrome.
-- Windows users can install it from Chrome or Edge.
+See the `docs/` directory for additional project documentation.
 
-GitHub Actions creates a downloadable web preview ZIP after tests, the production build and typecheck pass. A versioned prerelease is published only for an approved development commit marked `[publish-preview]`. The ZIP contains the static web application; it is not an APK or EXE.
+## 🧪 Quality checks
 
-## Licence
+Run the checks available in the repository before submitting changes:
 
-This repository retains the upstream PrintMonk MIT licence and copyright notice. See [LICENSE](LICENSE).
+```bash
+npm test
+npm run typecheck
+```
+
+If you change database policies or Edge Functions, include relevant authorization and tenant-isolation tests.
+
+## 🗺️ Roadmap
+
+The roadmap is maintained alongside the product requirements. Priority areas include:
+
+- End-to-end testing of the complete customer-to-shop order journey
+- Cross-shop access and file-isolation verification
+- Document retention and deletion verification
+- PWA installation and mobile usability checks
+- Platform administrator access and operational checks
+
+## 🤝 Contributing
+
+Suggestions and bug reports are welcome.
+
+1. Open an issue describing the problem or proposed improvement.
+2. Create a focused branch for your change.
+3. Keep changes scoped and avoid committing secrets or real customer files.
+4. Run the relevant tests and type checks.
+5. Open a pull request with a clear summary and test results.
+
+## 📄 Licence
+
+This repository is distributed under the MIT licence. See [LICENSE](LICENSE) for the full terms and copyright notice.
+
+---
+
+<p align="center">
+  <strong>Built with care by STARK TECH</strong><br/>
+  <sub>QR SMART PRINT · Scan. Upload. Print.</sub>
+</p>
