@@ -16,9 +16,9 @@ const tauri = JSON.parse(read('apps/desktop/src-tauri/tauri.conf.json'))
 const capabilities = JSON.parse(read('apps/desktop/src-tauri/capabilities/default.json'))
 
 describe('brand', () => {
-  it('is PrintMonk with the agreed tagline and palette', () => {
-    expect(brand.name).toBe('PrintMonk')
-    expect(brand.tagline).toBe('Scan. Upload. Print.')
+  it('uses the QR SMART PRINT brand and agreed tagline/palette', () => {
+    expect(brand.name).toBe('QR SMART PRINT')
+    expect(brand.tagline).toBe('Your shop. Your print queue. Online.')
     expect(brand.colors).toMatchObject({
       primary: '#2563EB',
       dark: '#0F172A',
@@ -116,9 +116,9 @@ describe('portal routes (printed on posters and shared with customers)', () => {
 describe('translations', () => {
   it('has the same keys in English and Hindi, with brand strings', () => {
     expect(Object.keys(dicts.hi).sort()).toEqual(Object.keys(dicts.en).sort())
-    expect(dicts.en.appName).toBe('PrintMonk')
-    expect(dicts.hi.appName).toBe('PrintMonk')
-    expect(dicts.en.tagline).toBe('Scan. Upload. Print.')
+    expect(dicts.en.appName).toBe('QR SMART PRINT')
+    expect(dicts.hi.appName).toBe('QR SMART PRINT')
+    expect(dicts.en.tagline).toBe('Your shop. Your print queue. Online.')
     expect(dicts.hi.tagline).toBe(brand.taglineHi)
     for (const lang of [dicts.en, dicts.hi]) {
       for (const v of Object.values(lang)) expect(v).not.toContain('QR Print')
@@ -132,8 +132,8 @@ describe('QR poster', () => {
   it('keeps the shop URL unchanged and adds the brand footer', () => {
     const copy = posterCopy('Aman Singh', url)
     expect(copy.url).toBe(url)
-    expect(copy.footer).toContain('PrintMonk')
-    expect(copy.footer).toContain('Scan. Upload. Print.')
+    expect(copy.footer).toContain('QR SMART PRINT')
+    expect(copy.footer).toContain('Your shop. Your print queue. Online.')
   })
 
   it('builds a one-page A4 PDF', async () => {
@@ -141,6 +141,6 @@ describe('QR poster', () => {
     const doc = await PDFDocument.load(bytes)
     expect(doc.getPageCount()).toBe(1)
     expect(Math.round(doc.getPage(0).getWidth())).toBe(595)
-    expect(doc.getTitle()).toBe('PrintMonk poster')
+    expect(doc.getTitle()).toBe('QR SMART PRINT poster')
   })
 })

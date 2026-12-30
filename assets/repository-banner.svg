@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">QR SMART PRINT</title>
+  <desc id="desc">A dark navy and electric blue banner with a document and QR-inspired symbol.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#070B18"/><stop offset="1" stop-color="#101D3B"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#36C5FF"/><stop offset="1" stop-color="#356BFF"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="18" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1200" height="360" rx="28" fill="url(#bg)"/>
+  <circle cx="1000" cy="60" r="180" fill="#1C65FF" opacity=".10"/>
+  <circle cx="1060" cy="330" r="170" fill="#18B9FF" opacity=".08"/>
+  <path d="M0 285 C260 230 390 360 650 290 S980 220 1200 270" fill="none" stroke="#2C7DFF" stroke-opacity=".18" stroke-width="2"/>
+  <g transform="translate(82 70)" filter="url(#glow)">
+    <rect x="0" y="0" width="204" height="220" rx="28" fill="#10264D" stroke="#3A8DFF" stroke-width="3"/>
+    <path d="M45 42h80l34 34v104H45z" fill="#F7FBFF"/>
+    <path d="M125 42v36h34" fill="none" stroke="#A9C9F4" stroke-width="7"/>
+    <g fill="#0C1A35">
+      <rect x="62" y="98" width="26" height="26" rx="3"/><rect x="62" y="132" width="26" height="26" rx="3"/>
+      <rect x="96" y="98" width="26" height="26" rx="3"/><rect x="130" y="132" width="13" height="13" rx="2"/>
+      <rect x="103" y="139" width="13" height="13" rx="2"/>
+    </g>
+    <path d="M62 177h78" stroke="#3B82F6" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <text x="340" y="142" fill="#FFFFFF" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="56" font-weight="800" letter-spacing="1">QR SMART PRINT</text>
+  <text x="344" y="195" fill="#9CCBFF" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="25" font-weight="600" letter-spacing="4">SCAN  •  UPLOAD  •  PRINT</text>
+  <text x="344" y="254" fill="#B9C5DA" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19">Cloud-powered QR printing for modern print shops.</text>
+  <rect x="344" y="282" width="184" height="4" rx="2" fill="url(#blue)"/>
+  <text x="1110" y="322" text-anchor="end" fill="#7193C9" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="14" letter-spacing="2">STARK TECH</text>
+</svg>

@@ -38,7 +38,7 @@ export default function SiteFooter({ c, minimal }: { c: SiteContent; minimal?: b
         ['/features', c.nav.features],
         ['/how-it-works', c.nav.how],
         ['/pricing', c.nav.pricing],
-        ['/download', c.nav.download],
+        ['/dashboard', 'Shop dashboard'],
         ['/security', c.footer.security],
       ],
     },
@@ -48,8 +48,7 @@ export default function SiteFooter({ c, minimal }: { c: SiteContent; minimal?: b
       links: [
         ['/docs', c.nav.docs],
         [site.github, c.footer.github],
-        [site.releases, c.footer.releases],
-        [`${site.github}/blob/master/docs/deploy-vercel.md`, c.footer.selfHost],
+        [`${site.github}/blob/qr-smart-print-dev/docs/QR-SMART-PRINT-ROADMAP.md`, 'Product roadmap'],
       ],
     },
     { title: c.footer.legal, links: legal },
@@ -64,9 +63,11 @@ export default function SiteFooter({ c, minimal }: { c: SiteContent; minimal?: b
             <span>{brand.name}</span>
           </Link>
           <p>{c.footer.blurb}</p>
-          <p>
-            <a href={`mailto:${site.email}`}>{site.email}</a>
-          </p>
+          {site.email && !site.email.endsWith('.invalid') && (
+            <p>
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+            </p>
+          )}
         </div>
         {columns.map(col => (
           <nav key={col.title} aria-label={col.title} className="footer-col">

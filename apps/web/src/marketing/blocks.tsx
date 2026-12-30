@@ -1,20 +1,12 @@
 // Marketing sections shared by several pages.
 import { brand } from '@brand'
 import { ButtonLink, CheckList, Container, FeatureGrid, Icon, Link, Screenshot, Section } from '../components/ui'
-import { site } from '../site'
 import type { SiteContent } from './content'
 
 export function Showcase({ c }: { c: SiteContent }) {
   return (
     <Section id="product" eyebrow={c.showcase.eyebrow} title={c.showcase.title} tone="white">
       <div className="showcase">
-        <Screenshot
-          src="/screenshots/desk-dashboard.jpg"
-          alt={c.showcase.deskAlt}
-          caption={c.showcase.deskCaption}
-          width={1122}
-          height={812}
-        />
         <div className="showcase-phones">
           <Screenshot
             src="/screenshots/portal-upload-en.jpg"
@@ -82,57 +74,13 @@ export function Trust({ c }: { c: SiteContent }) {
   )
 }
 
-export function PricingCards({ c, withCompare, headingLevel = 3 }: { c: SiteContent; withCompare?: boolean; headingLevel?: 2 | 3 }) {
-  const [free, pro, self] = c.pricing.plans
-  const H = headingLevel === 2 ? 'h2' : 'h3'
+export function PricingCards({ c }: { c: SiteContent; withCompare?: boolean; headingLevel?: 2 | 3 }) {
   return (
-    <>
-      <div className="grid grid-3 pricing-grid">
-        {c.pricing.plans.map(plan => (
-          <div key={plan.name} className={`ds-card plan-card${plan.featured ? ' plan-featured' : ''}`}>
-            <H className="h3">{plan.name}</H>
-            <p className="plan-price">
-              {plan.price}
-              {plan.period && <span className="plan-period"> {plan.period}</span>}
-            </p>
-            {plan.note && <p className="muted small">{plan.note}</p>}
-            <CheckList items={plan.features} />
-            {plan === self && (
-              <Link href={`${site.github}/blob/master/docs/deploy-vercel.md`} className="text-link">
-                {c.pricing.selfHostLink} →
-              </Link>
-            )}
-          </div>
-        ))}
-      </div>
-      <p className="notice-inline">{c.pricing.payNote}</p>
-      <p className="muted small center">{c.pricing.footnote}</p>
-      {withCompare && (
-        <div className="table-wrap">
-          <table className="compare">
-            <caption>{c.pricing.compare}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{c.pricing.tableFeature}</th>
-                <th scope="col">{free.name}</th>
-                <th scope="col">{pro.name}</th>
-                <th scope="col">{self.name}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {c.pricing.compareRows.map(([label, ...cells]) => (
-                <tr key={label}>
-                  <th scope="row">{label}</th>
-                  {cells.map((cell, i) => (
-                    <td key={i}>{cell}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </>
+    <div className="ds-card pad-lg pricing-grid">
+      <h2 className="h3">{c.pricing.title}</h2>
+      <p>{c.pricing.payNote}</p>
+      <p className="muted small">{c.pricing.footnote}</p>
+    </div>
   )
 }
 
@@ -143,7 +91,7 @@ export function CtaBand({ c }: { c: SiteContent }) {
         <h2 id="cta-title">{c.cta.title}</h2>
         <p>{c.cta.text}</p>
         <div className="hero-actions">
-          <ButtonLink href={site.download} variant="light" size="lg" icon="download">
+          <ButtonLink href="/dashboard" variant="light" size="lg" icon="monitor">
             {c.cta.primary}
           </ButtonLink>
           <ButtonLink href="/docs" variant="ghost" size="lg">

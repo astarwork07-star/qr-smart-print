@@ -2,20 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 import {
   cleanCustomerName,
   DEFAULT_OPTIONS,
-  formatMoney,
   MAX_COPIES,
   MAX_PAGES,
   MAX_UPLOAD_BYTES,
-  estimateCharge,
   PAPER_SIZES,
-  pricingFromShop,
   resolvePageRanges,
   type PaperSize,
   type PrintOptions,
 } from '@rules'
 import { navigate } from '../lib/router'
+import DocumentEditor from '../components/DocumentEditor'
 import { getShop, submitPrintJob, type PublicShop } from '../lib/api'
-import { ACCEPT, formatBytes, readFileAsItem } from '../lib/files'
+import { ACCEPT, formatBytes, MAX_SOURCE_FILES, readFileAsItem, validateFileSelection } from '../lib/files'
 import type { T } from '../lib/i18n'
 import type { BuiltPdf, SourceItem } from '../lib/pdf'
 import { jobLink, rememberJob, saveName, savedName } from '../lib/storage'
@@ -28,8 +26,10 @@ export default function ShopUpload({ shopId, t }: { shopId: string; t: T }) {
   const [name, setName] = useState(savedName)
   const [items, setItems] = useState<SourceItem[]>([])
   const [built, setBuilt] = useState<BuiltPdf | null>(null)
+  const [editorOpen, setEditorOpen] = useState(false)
   const [building, setBuilding] = useState(false)
   const [options, setOptions] = useState<PrintOptions>({ ...DEFAULT_OPTIONS })
+  const [retentionMinutes, setRetentionMinutes] = useState<10 | 30 | 60>(30)
   const [rangeMode, setRangeMode] = useState<'all' | 'some'>('all')
   const [rangeText, setRangeText] = useState('')
   const [step, setStep] = useState<Step | null>(null)
@@ -80,7 +80,9 @@ export default function ShopUpload({ shopId, t }: { shopId: string; t: T }) {
     if (!files || files.length === 0) return
     setError(null)
     try {
-      const picked = await Promise.all(Array.from(files).map(readFileAsItem))
+      const incoming = Array.from(files)
+      validateFileSelection(incoming, items.length)
+      const picked = await Promise.all(incoming.map(readFileAsItem))
       setItems(prev => [...prev, ...picked])
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
@@ -112,6 +114,7 @@ export default function ShopUpload({ shopId, t }: { shopId: string; t: T }) {
           pdf: built.bytes,
           options,
           pageRanges: selection?.ok ? selection.value.ranges : null,
+          retentionMinutes,
         },
         setStep,
       )
@@ -130,10 +133,6 @@ export default function ShopUpload({ shopId, t }: { shopId: string; t: T }) {
   const selection = built
     ? resolvePageRanges(rangeMode === 'some' ? rangeText : null, built.pageCount)
     : null
-  const price =
-    built && selection?.ok
-      ? (estimateCharge({ ...options, pages: selection.value.count }, pricingFromShop(shop))?.total ?? null)
-      : null
   const busy = step !== null
   const set = <K extends keyof PrintOptions>(k: K, v: PrintOptions[K]) => setOptions(o => ({ ...o, [k]: v }))
 
@@ -186,7 +185,7 @@ export default function ShopUpload({ shopId, t }: { shopId: string; t: T }) {
                   ))}
                 </ul>
                 <div className="row">
-                  <button type="button" className="secondary" onClick={() => fileInput.current?.click()} disabled={busy}>
+                  <button type="button" className="secondary" onClick={() => fileInput.current?.click()} disabled={busy || items.length >= MAX_SOURCE_FILES}>
                     {t('addMore')}
                   </button>
                   <button type="button" className="link-button" onClick={() => setItems([])} disabled={busy}>
@@ -200,6 +199,7 @@ export default function ShopUpload({ shopId, t }: { shopId: string; t: T }) {
                       {built.pageCount} {built.pageCount === 1 ? t('page') : t('pages')}
                     </strong>
                   ) : null}
+                  {built && !building && <button type="button" className="secondary" onClick={() => setEditorOpen(true)} disabled={busy}>Edit PDF / photos</button>}
                 </div>
               </div>
             )}
@@ -248,6 +248,18 @@ export default function ShopUpload({ shopId, t }: { shopId: string; t: T }) {
                 ))}
               </select>
             </label>
+            <label className="option">
+              <span>{t('retention')}</span>
+              <select
+                value={retentionMinutes}
+                onChange={e => setRetentionMinutes(Number(e.target.value) as 10 | 30 | 60)}
+                disabled={busy}
+              >
+                <option value={10}>{t('retention10')}</option>
+                <option value={30}>{t('retention30')}</option>
+                <option value={60}>{t('retention60')}</option>
+              </select>
+            </label>
           </div>
 
           {built && built.pageCount > 1 && (
@@ -284,13 +296,6 @@ export default function ShopUpload({ shopId, t }: { shopId: string; t: T }) {
             </div>
           )}
 
-          {price !== null && (
-            <div className="price-row">
-              <span>{t('estimate')}</span>
-              <strong>{formatMoney(price)}</strong>
-            </div>
-          )}
-          {price !== null && <p className="muted small">{t('estimateNote')}</p>}
 
           {error && <div className="notice error">{error}</div>}
 
@@ -300,6 +305,15 @@ export default function ShopUpload({ shopId, t }: { shopId: string; t: T }) {
           <p className="muted small center">{t('privacy')}</p>
         </>
       )}
+      {editorOpen && built && <DocumentEditor bytes={built.bytes} fileName={built.fileName} onClose={() => setEditorOpen(false)} onSave={(edited, pageCount) => {
+        if (edited.byteLength > MAX_UPLOAD_BYTES) { setError('Edited PDF is over the 25 MB upload limit. Remove pages or reduce the source files.'); return }
+        if (pageCount > MAX_PAGES) { setError(`Edited PDF is over the ${MAX_PAGES}-page limit.`); return }
+        setBuilt(current => current ? { ...current, bytes: edited, pageCount } : current)
+        setRangeMode('all')
+        setRangeText('')
+        setEditorOpen(false)
+        setError(null)
+      }} />}
     </form>
   )
 }

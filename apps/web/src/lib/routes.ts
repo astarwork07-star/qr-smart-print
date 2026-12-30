@@ -12,6 +12,8 @@ export type Route =
   | { page: 'marketing'; name: MarketingPage }
   | { page: 'use-case'; slug: UseCaseSlug }
   | { page: 'legal'; doc: LegalPage }
+  | { page: 'dashboard' }
+  | { page: 'platform-admin' }
   | { page: 'shop'; shopId: string }
   | { page: 'job'; jobId: string; token: string }
   | { page: 'not-found' }
@@ -45,6 +47,8 @@ export function parseRoute(pathname: string, hash: string): Route {
 
   const path = pathname.replace(/\/+$/, '') || '/'
   if (path === '/') return { page: 'home' }
+  if (path === '/dashboard') return { page: 'dashboard' }
+  if (path === '/platform-admin') return { page: 'platform-admin' }
 
   const useCase = path.match(/^\/use-cases\/([a-z-]+)$/)
   if (useCase && (USE_CASES as string[]).includes(useCase[1])) return { page: 'use-case', slug: useCase[1] as UseCaseSlug }
@@ -58,4 +62,4 @@ export function parseRoute(pathname: string, hash: string): Route {
 }
 
 /** Customer-facing portal routes get a minimal header without marketing navigation. */
-export const isPortalRoute = (r: Route) => r.page === 'shop' || r.page === 'job'
+export const isPortalRoute = (r: Route) => r.page === 'shop' || r.page === 'job' || r.page === 'dashboard' || r.page === 'platform-admin'

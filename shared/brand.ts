@@ -7,13 +7,13 @@
 // settings. See docs/product/PHASE-0-AUDIT.md §6.
 
 export const brand = {
-  name: 'PrintMonk',
+  name: 'QR SMART PRINT',
   /** The shop counter app. */
-  deskName: 'PrintMonk Desk',
-  tagline: 'Scan. Upload. Print.',
-  taglineHi: 'स्कैन करें। अपलोड करें। प्रिंट करें।',
+  deskName: 'QR SMART PRINT Dashboard',
+  tagline: 'Your shop. Your print queue. Online.',
+  taglineHi: 'आपकी दुकान। आपकी प्रिंट कतार। ऑनलाइन।',
   /** Shown where existing users may look for the old name. */
-  formerName: 'QR Print',
+  formerName: 'PrintMonk (upstream foundation)',
   colors: {
     primary: '#2563EB',
     primaryHover: '#1D4ED8',
@@ -23,7 +23,7 @@ export const brand = {
     /** Text-safe success colour on white (WCAG AA); #10B981 is for fills. */
     successText: '#047857',
   },
-  supportEmail: 'support@amanxthink11.com',
+  supportEmail: 'support@qrsmartprint.invalid',
 } as const
 
 export const stable = {
@@ -41,7 +41,7 @@ export const stable = {
     language: 'qrprint.lang',
     deskSettings: 'qrprint.desk.settings',
   },
-  repo: 'https://github.com/amanxthink11/qr-print',
+  repo: 'https://github.com/astarwork07-star/qr-smart-print',
   /** Download link used by the website. The old asset name stays on every release. */
   downloadUrl: 'https://github.com/amanxthink11/qr-print/releases/latest/download/QR-Print-Desk-setup.exe',
   /** New asset name, also attached from the first PrintMonk release onwards. */

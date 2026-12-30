@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { brand } from '@brand'
 import type { SiteContent } from '../marketing/content'
-import { site } from '../site'
 import Logo from './Logo'
 import { Icon, Link } from './ui'
 
@@ -51,10 +50,10 @@ export default function SiteHeader({ c, languageLabel, onToggleLanguage, current
                 </li>
               ))}
               <li className="nav-download">
-                <a className="btn btn-primary btn-sm" href={site.download}>
-                  <Icon name="download" size={16} />
-                  <span>{c.nav.download}</span>
-                </a>
+                <Link href="/dashboard" className="btn btn-primary btn-sm">
+                  <Icon name="monitor" size={16} />
+                  <span>Shop dashboard</span>
+                </Link>
               </li>
             </ul>
           </nav>

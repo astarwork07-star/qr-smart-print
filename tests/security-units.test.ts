@@ -2,80 +2,12 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { PDFDocument } from 'pdf-lib'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { parseWebhook, verifySignature } from '../supabase/functions/_shared/billing.ts'
-import { hmacSha256Hex, ipHash } from '../supabase/functions/_shared/crypto.ts'
+import { ipHash } from '../supabase/functions/_shared/crypto.ts'
 import { createLogger, redact, resetAlertThrottle } from '../supabase/functions/_shared/log.ts'
 import { checkPages, scanPdf } from '../supabase/functions/_shared/pdfCheck.ts'
-import { upiPayLink } from '../supabase/functions/_shared/jobRules.ts'
-import { dicts } from '../apps/web/src/lib/i18n.ts'
 
 const enc = (s: string) => new TextEncoder().encode(s)
 const root = join(__dirname, '..')
-
-describe('Razorpay webhook verification and parsing', () => {
-  const secret = 'whsec_test'
-  const body = JSON.stringify({
-    event: 'subscription.charged',
-    created_at: 1798761600,
-    payload: {
-      subscription: { entity: { id: 'sub_ABC', customer_id: 'cust_1', current_end: 1801440000, status: 'active', plan_id: 'plan_1', notes: { shop_name: 'X' } } },
-      payment: { entity: { id: 'pay_1', amount: 19900, currency: 'INR', status: 'captured', method: 'upi', email: 'a@b.c', contact: '+919999999999', vpa: 'a@upi', card: { last4: '1234' } } },
-    },
-  })
-
-  it('accepts only the exact HMAC signature', async () => {
-    const sig = await hmacSha256Hex(secret, body)
-    expect(await verifySignature(secret, body, sig)).toBe(true)
-    expect(await verifySignature(secret, body, sig.toUpperCase())).toBe(true)
-    expect(await verifySignature(secret, body + ' ', sig)).toBe(false)
-    expect(await verifySignature('other', body, sig)).toBe(false)
-    expect(await verifySignature(secret, body, null)).toBe(false)
-    expect(await verifySignature('', body, sig)).toBe(false)
-  })
-
-  it('normalises the event and orders it by Razorpay time', () => {
-    const r = parseWebhook(body, 'evt_123')
-    expect(r.ok).toBe(true)
-    if (!r.ok) return
-    expect(r.value).toMatchObject({
-      eventId: 'evt_123',
-      event: 'subscription.charged',
-      subscriptionId: 'sub_ABC',
-      customerId: 'cust_1',
-      periodEnd: new Date(1801440000 * 1000).toISOString(),
-      eventAt: new Date(1798761600 * 1000).toISOString(),
-    })
-  })
-
-  it('stores no e-mail, phone, UPI id, card or notes', () => {
-    const r = parseWebhook(body, 'evt_123')
-    if (!r.ok) throw new Error()
-    const stored = JSON.stringify(r.value.minimal)
-    for (const leak of ['a@b.c', '+919999999999', 'a@upi', '1234', 'shop_name']) expect(stored).not.toContain(leak)
-    expect(stored).toContain('pay_1')
-  })
-
-  it('derives a stable event id when the header is missing or malformed', () => {
-    const a = parseWebhook(body, null)
-    const b = parseWebhook(body, 'bad id with spaces')
-    if (!a.ok || !b.ok) throw new Error()
-    expect(a.value.eventId).toBe('subscription.charged:sub_ABC:1801440000:1798761600')
-    expect(b.value.eventId).toBe(a.value.eventId)
-  })
-
-  it('rejects malformed bodies', () => {
-    expect(parseWebhook('not json', 'e')).toMatchObject({ ok: false, status: 400 })
-    expect(parseWebhook('[]', 'e')).toMatchObject({ ok: false, status: 400 })
-    expect(parseWebhook('{}', 'e')).toMatchObject({ ok: false, status: 400 })
-    expect(parseWebhook('x'.repeat(300 * 1024), 'e')).toMatchObject({ ok: false, status: 413 })
-  })
-
-  it('ignores ids with unexpected characters (no injection into the event id)', () => {
-    const r = parseWebhook(JSON.stringify({ event: 'subscription.activated', payload: { subscription: { entity: { id: "sub'; drop table shops;--" } } } }), null)
-    if (!r.ok) throw new Error()
-    expect(r.value.subscriptionId).toBeNull()
-  })
-})
 
 describe('structured logging never leaks sensitive data', () => {
   beforeEach(() => resetAlertThrottle())
@@ -130,7 +62,7 @@ describe('structured logging never leaks sensitive data', () => {
   })
 
   it('Edge Functions do not log raw errors, bodies or tokens', () => {
-    for (const fn of ['create-job', 'submit-job', 'billing-webhook', 'cleanup', 'create-subscription', 'ops-health']) {
+    for (const fn of ['create-job', 'submit-job', 'cleanup', 'ops-health']) {
       const src = readFileSync(join(root, 'supabase', 'functions', fn, 'index.ts'), 'utf8')
       expect(src, fn).not.toMatch(/console\.(log|error|warn)/)
       for (const line of src.split('\n').filter(l => /\blog\.\w+\(/.test(l))) {
@@ -192,41 +124,6 @@ describe('rate-limit keys', () => {
   })
 })
 
-describe('UPI deep links are not payment verification', () => {
-  it('the customer copy never claims a payment happened or was verified', () => {
-    for (const lang of ['en', 'hi'] as const) {
-      const d = dicts[lang]
-      expect(d.payDirect).not.toMatch(/^Paid/)
-      expect(d.payShow).toMatch(/PrintMonk/)
-    }
-    expect(dicts.en.payShow).toMatch(/does not see or confirm/)
-  })
-
-  it('opening the UPI link changes nothing; the customer can only report "unverified"', () => {
-    const src = readFileSync(join(root, 'apps', 'web', 'src', 'pages', 'JobStatus.tsx'), 'utf8')
-    // Job status and payment status are separate things on the page.
-    expect(src).toMatch(/status_\$\{job\.status\}/)
-    expect(src).toMatch(/payment_\$\{pay\.state\}/)
-    // The pay link is a plain link: no click handler records anything.
-    const anchor = /<a[^>]*href=\{payLink\}[^>]*>/.exec(src)?.[0] ?? ''
-    expect(anchor).not.toBe('')
-    expect(anchor).not.toMatch(/onClick/)
-    // The only payment call from the portal is the customer's report.
-    expect(src.match(/claimPayment\(/g)?.length).toBe(1)
-    expect(src).not.toMatch(/payment_status:\s*'paid'/)
-    // The customer RPC can only move unpaid -> unverified.
-    const sql = readFileSync(join(root, 'supabase', 'migrations', '20261214000000_phase5_business.sql'), 'utf8')
-    const rpc = sql.slice(sql.indexOf('create function public.job_claim_payment'), sql.indexOf('create function public.job_sheets'))
-    expect(rpc).toMatch(/set payment_status = 'unverified'/)
-    expect(rpc).not.toMatch(/'paid'/)
-  })
-
-  it('links carry the amount and payee only (opened in the customer\'s own UPI app)', () => {
-    const link = upiPayLink({ vpa: 'shop@okbank', name: 'Shop', amountPaise: 1250, note: 'Print abc' })
-    expect(link).toBe('upi://pay?pa=shop%40okbank&pn=Shop&am=12.50&cu=INR&tn=Print%20abc')
-  })
-})
-
 describe('no service-role secrets in client code', () => {
   it.each(['apps/web/src', 'apps/desktop/src', 'shared'])('%s never references the service role', dir => {
     const { spawnSync } = require('node:child_process') as typeof import('node:child_process')
@@ -240,14 +137,16 @@ describe('no service-role secrets in client code', () => {
 })
 
 describe('Phase 6: deploy-order safety and release config', () => {
-  it('portal: a database without payment states behaves like v0.2.0 (pay link, no broken label)', async () => {
-    const { paymentUi } = await import('../apps/web/src/lib/payment.ts')
-    expect(paymentUi({ status: 'printed' }, true, true)).toEqual({ showStatus: false, state: null, showPayLink: true, showClaim: false })
-    expect(paymentUi({ status: 'printed', payment_status: 'unpaid' }, true, true)).toMatchObject({ showStatus: true, showPayLink: true, showClaim: true })
-    expect(paymentUi({ status: 'printed', payment_status: 'unverified' }, true, true)).toMatchObject({ showStatus: true, showPayLink: false, showClaim: false })
-    expect(paymentUi({ status: 'printed', payment_status: 'paid' }, true, true)).toMatchObject({ showPayLink: false })
-    expect(paymentUi({ status: 'rejected', payment_status: 'unpaid' }, true, true)).toMatchObject({ showStatus: false, showPayLink: false })
-    expect(paymentUi({ status: 'printed', payment_status: 'weird' }, true, true).showStatus).toBe(false)
+  it('customer upload and status pages do not contain payment or price-estimate flows', () => {
+    const files = [
+      'apps/web/src/lib/api.ts',
+      'apps/web/src/pages/ShopUpload.tsx',
+      'apps/web/src/pages/JobStatus.tsx',
+    ]
+    for (const file of files) {
+      const src = readFileSync(join(root, file), 'utf8')
+      expect(src, file).not.toMatch(/claimPayment|upiPayLink|payment_status|estimated_paise|estimateCharge|payLink|upi_vpa/)
+    }
   })
 
   it('desktop release CSP has no local-development endpoints (only devCsp does)', () => {

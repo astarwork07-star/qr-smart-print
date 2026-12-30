@@ -1,7 +1,7 @@
 // GET or POST /functions/v1/ops-health   (header: x-ops-secret)
 //
 // For an external uptime monitor (Better Stack, UptimeRobot, Healthchecks ...)
-// every 5-15 minutes. Returns 200 when retention and billing processing are
+// every 5-15 minutes. Returns 200 when document retention and cleanup are
 // on track, 503 with the failing checks otherwise. Counts only: no customer
 // data, file names or ids.
 //
@@ -31,7 +31,6 @@ Deno.serve(async req => {
   if (Number(h.overdue_files) > 0) failing.push('overdue_files')
   if (Number(h.stored_objects_past_retention) > 0) failing.push('stored_objects_past_retention')
   if (Number(h.cleanup_failing_files) > 0) failing.push('cleanup_failing_files')
-  if (Number(h.billing_unprocessed) > 0) failing.push('billing_unprocessed')
 
   if (failing.length) log.warn('health.failing', { failing })
   return json(failing.length ? 503 : 200, { ok: failing.length === 0, failing, checks: h })

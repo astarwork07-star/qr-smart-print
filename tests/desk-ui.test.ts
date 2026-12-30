@@ -130,7 +130,7 @@ describe('printer test page', () => {
     const doc = await PDFDocument.load(bytes)
     expect(doc.getPageCount()).toBe(1)
     expect(Math.round(doc.getPage(0).getWidth())).toBe(595)
-    expect(doc.getTitle()).toBe('PrintMonk test page')
+    expect(doc.getTitle()).toBe('QR SMART PRINT test page')
   })
 })
 
@@ -222,6 +222,6 @@ describe('Pre-pilot fixes: settings against an older server', () => {
     const html = renderToString(
       createElement(SettingsPanel, { shop: baseShop as never, onShopChange: noop, settings: { autoPrint: false, sound: true } as never, updateSettings: noop }),
     ).replace(/<!-- -->/g, '')
-    expect(html).toMatch(/your account: PrintMonk takes no commission/)
+    expect(html).toMatch(/your account: QR SMART PRINT takes no commission/)
   })
 })

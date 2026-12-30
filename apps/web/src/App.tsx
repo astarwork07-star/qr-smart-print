@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import SiteFooter from './components/SiteFooter'
+import PageSkeleton from './components/PageSkeleton'
 import SiteHeader from './components/SiteHeader'
 import { Container } from './components/ui'
 import { useI18n } from './lib/i18n'
@@ -12,6 +13,8 @@ import { site } from './site'
 
 // The customer portal (Supabase client, pdf-lib) loads only on /s and /j.
 const Portal = lazy(() => import('./pages/Portal'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const PlatformAdmin = lazy(() => import('./pages/PlatformAdmin'))
 
 const currentRoute = (): Route => parseRoute(window.location.pathname, window.location.hash)
 
@@ -72,10 +75,14 @@ export default function App() {
         minimal={portal}
       />
       <main id="main" tabIndex={-1}>
-        {route.page === 'shop' || route.page === 'job' ? (
+        {route.page === 'platform-admin' ? (
+          <Suspense fallback={<PageSkeleton label="Loading platform controls" />}><PlatformAdmin /></Suspense>
+        ) : route.page === 'dashboard' ? (
+          <Suspense fallback={<PageSkeleton label="Loading shop dashboard" />}><Dashboard /></Suspense>
+        ) : route.page === 'shop' || route.page === 'job' ? (
           <div className="shell">
             <PortalMeta lang={i18n.lang} />
-            <Suspense fallback={<p className="muted">…</p>}>
+            <Suspense fallback={<PageSkeleton label="Loading customer portal" variant="portal" />}>
               <Portal route={route} t={i18n.t} />
             </Suspense>
           </div>

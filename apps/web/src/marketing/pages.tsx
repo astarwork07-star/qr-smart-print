@@ -19,7 +19,6 @@ import type { Lang } from '../lib/i18n'
 import { usePageMeta } from '../lib/meta'
 import type { MarketingPage, UseCaseSlug } from '../lib/routes'
 import { jobLink, recentJobs } from '../lib/storage'
-import { site } from '../site'
 import { CtaBand, PricingCards, PrintOptions, Showcase, Trust, UseCaseGrid } from './blocks'
 import { content, repoDoc, type SiteContent } from './content'
 
@@ -67,7 +66,7 @@ export function Home({ lang }: PageProps) {
               <h1>{c.hero.title}</h1>
               <p className="lead">{c.hero.lead}</p>
               <div className="hero-actions">
-                <ButtonLink href={site.download} size="lg" icon="download">
+                <ButtonLink href="/dashboard" size="lg" icon="download">
                   {c.hero.primary}
                 </ButtonLink>
                 <ButtonLink href="/how-it-works" variant="secondary" size="lg">
@@ -82,22 +81,13 @@ export function Home({ lang }: PageProps) {
             </div>
             <div className="hero-visual">
               <Screenshot
-                src="/screenshots/desk-dashboard.jpg"
-                alt={c.showcase.deskAlt}
-                width={1122}
-                height={812}
+                src="/screenshots/portal-upload-en.jpg"
+                alt={c.showcase.phoneAlt}
+                width={750}
+                height={1624}
+                device="phone"
                 priority
               />
-              <div className="hero-phone">
-                <Screenshot
-                  src="/screenshots/portal-upload-en.jpg"
-                  alt={c.showcase.phoneAlt}
-                  width={750}
-                  height={1624}
-                  device="phone"
-                  priority
-                />
-              </div>
             </div>
           </div>
         </Container>
@@ -207,50 +197,26 @@ export function Pricing({ lang }: PageProps) {
 }
 
 export function Download({ lang }: PageProps) {
-  const c = useContent(lang, 'download', '/download')
-  const p = c.pages.download
   return (
     <>
-      <PageHero eyebrow={brand.tagline} title={p.title} lead={p.lead}>
-        <ButtonLink href={site.download} size="lg" icon="download">
-          {p.button}
-        </ButtonLink>
-        <ButtonLink href={site.releases} variant="secondary" size="lg">
-          {p.notes}
+      <PageHero
+        eyebrow={brand.tagline}
+        title={lang === 'hi' ? 'QR SMART PRINT शॉप डैशबोर्ड' : 'QR SMART PRINT shop dashboard'}
+        lead={lang === 'hi'
+          ? 'अपनी दुकान ऑनलाइन बनाएँ, अपना QR कोड साझा करें और ग्राहक ऑर्डर ब्राउज़र में संभालें।'
+          : 'Create your shop online, share its QR code and manage customer print orders in your browser.'}
+      >
+        <ButtonLink href="/dashboard" size="lg" icon="monitor">
+          {lang === 'hi' ? 'शॉप डैशबोर्ड खोलें' : 'Open shop dashboard'}
         </ButtonLink>
       </PageHero>
       <Section>
-        <div className="split">
-          <Card className="pad-lg">
-            <h2 className="h3">{p.stepsTitle}</h2>
-            <NumberedList items={p.steps} />
-          </Card>
-          <div className="stack-lg">
-            <Card className="pad-lg">
-              <h2 className="h3">{p.reqTitle}</h2>
-              <CheckList items={p.req} />
-            </Card>
-            <Card className="pad-lg">
-              <h2 className="h3">{p.upgradeTitle}</h2>
-              <p>{p.upgrade}</p>
-            </Card>
-          </div>
-        </div>
-      </Section>
-      <Section tone="white">
-        <div className="split">
-          <Card className="pad-lg">
-            <h2 className="h3">{p.otherTitle}</h2>
-            <p>{p.other}</p>
-            <Link href={`${site.github}/blob/master/docs/deploy-vercel.md`} className="text-link">
-              {c.footer.selfHost} →
-            </Link>
-          </Card>
-          <Card className="pad-lg">
-            <h2 className="h3">{p.includedTitle}</h2>
-            <p>{p.included}</p>
-          </Card>
-        </div>
+        <Card className="pad-lg">
+          <h2 className="h3">{lang === 'hi' ? 'यह कैसे काम करता है' : 'How it works'}</h2>
+          <NumberedList items={lang === 'hi'
+            ? ['दुकानदार अकाउंट बनाएँ और अपनी दुकान रजिस्टर करें।', 'डैशबोर्ड से दुकान का QR कोड या ग्राहक लिंक साझा करें।', 'ग्राहक PDF या इमेज अपलोड करके प्रिंट विकल्प चुनते हैं।', 'ऑर्डर देखें, डॉक्यूमेंट डाउनलोड करें और अपने प्रिंटर से मैन्युअल प्रिंट करें।']
+            : ['Create a shopkeeper account and register your shop.', 'Share your shop QR code or customer upload link from the dashboard.', 'Customers upload PDFs or images and choose print options.', 'Review the order, download the document and print manually using your existing printer.']} />
+        </Card>
       </Section>
     </>
   )
@@ -292,7 +258,7 @@ export function Docs({ lang }: PageProps) {
           <Card className="pad-lg">
             <h2 className="h3">{p.quickTitle}</h2>
             <NumberedList items={p.quick} />
-            <ButtonLink href={site.download} icon="download">
+            <ButtonLink href="/dashboard" icon="download">
               {c.nav.download}
             </ButtonLink>
           </Card>
@@ -327,7 +293,7 @@ export function UseCase({ lang, slug }: PageProps & { slug: UseCaseSlug }) {
   return (
     <>
       <PageHero eyebrow={u.name} title={u.title} lead={u.intro}>
-        <ButtonLink href={site.download} size="lg" icon="download">
+        <ButtonLink href="/dashboard" size="lg" icon="download">
           {c.useCaseCta}
         </ButtonLink>
         <ButtonLink href="/how-it-works" variant="secondary" size="lg">

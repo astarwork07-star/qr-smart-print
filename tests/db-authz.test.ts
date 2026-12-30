@@ -50,24 +50,31 @@ describe('anonymous visitors (customers)', () => {
     expect(rows).toHaveLength(1)
     expect(Object.keys(rows[0]).sort()).toEqual(
       [
-        'accepting_jobs', 'id', 'is_live', 'name', 'price_bw_paise', 'price_color_paise', 'upi_enabled',
-        'price_bw_duplex_paise', 'price_color_duplex_paise', 'price_letter_extra_paise', 'price_legal_extra_paise',
+        'accepting_jobs', 'id', 'is_live', 'name', 'price_bw_duplex_paise', 'price_bw_paise',
+        'price_color_duplex_paise', 'price_color_paise', 'price_legal_extra_paise', 'price_letter_extra_paise', 'upi_enabled',
       ].sort(),
     )
+    expect(rows[0]).toMatchObject({
+      price_bw_paise: null, price_color_paise: null, upi_enabled: false,
+      price_bw_duplex_paise: null, price_color_duplex_paise: null,
+      price_letter_extra_paise: null, price_legal_extra_paise: null,
+    })
   })
 
   it('sees a job only with its exact secret token', async () => {
-    expect(await db.as(ANON, `select * from public.job_status_public($1, $2)`, [JOB_A, TOKEN_A])).toHaveLength(1)
-    expect(await db.as(ANON, `select * from public.job_status_public($1, $2)`, [JOB_A, TOKEN_A + 'x'])).toHaveLength(0)
-    expect(await db.as(ANON, `select * from public.job_status_public($1, $2)`, [JOB_B, TOKEN_A])).toHaveLength(0)
-    expect(await db.as(ANON, `select * from public.job_status_public($1, $2)`, [JOB_A, 'short'])).toHaveLength(0)
-    expect(await db.as(ANON, `select * from public.job_status_public($1, null)`, [JOB_A])).toHaveLength(0)
+    expect(await db.as(ANON, `select * from public.job_status_public_v2($1, $2)`, [JOB_A, TOKEN_A])).toHaveLength(1)
+    expect(await db.as(ANON, `select * from public.job_status_public_v2($1, $2)`, [JOB_A, TOKEN_A + 'x'])).toHaveLength(0)
+    expect(await db.as(ANON, `select * from public.job_status_public_v2($1, $2)`, [JOB_B, TOKEN_A])).toHaveLength(0)
+    expect(await db.as(ANON, `select * from public.job_status_public_v2($1, $2)`, [JOB_A, 'short'])).toHaveLength(0)
+    expect(await db.as(ANON, `select * from public.job_status_public_v2($1, null)`, [JOB_A])).toHaveLength(0)
   })
 
   it.each([
     `select public.shop_heartbeat()`,
     `select * from public.my_shop_billing()`,
     `select public.shop_jobs_this_month('shop-a')`,
+    `select public.plan_monthly_limit('free')`,
+    `select public.job_claim_payment('${JOB_A}', '${TOKEN_A}')`,
     `select * from public.jobs_needing_cleanup(10)`,
     `select public.mark_jobs_cleaned(array[]::uuid[])`,
     `select public.ops_health()`,
@@ -111,10 +118,13 @@ describe('tenant isolation between shop owners', () => {
     expect((await db.tryAs(user(A), `insert into public.shops (id, name) values ('shop-a2', 'Second')`)).error).toBeTruthy()
   })
 
-  it('cannot edit job contents, insert or delete jobs', async () => {
+  it('cannot edit job contents or insert jobs; deletion is owner-scoped', async () => {
     expect((await db.tryAs(user(A), `update public.print_jobs set copies = 50 where id = $1`, [JOB_A])).error).toMatch(/permission denied/)
     expect((await db.tryAs(user(A), `update public.print_jobs set storage_path = 'shop-b/x.pdf' where id = $1`, [JOB_A])).error).toMatch(/permission denied/)
-    expect((await db.tryAs(user(A), `delete from public.print_jobs where id = $1`, [JOB_A])).error).toMatch(/permission denied/)
+    const ownId = '10000000-0000-4000-8000-00000000000c'
+    await db.as(SERVICE, `insert into public.print_jobs (id, shop_id, customer_name, file_name, storage_path, status, status_token_hash) values ($1::uuid, 'shop-a', 'Asha', 'own.pdf', 'shop-a/own.pdf', 'pending', 'hash')`, [ownId])
+    expect(await db.as(user(A), `delete from public.print_jobs where id = $1 returning id`, [ownId])).toHaveLength(1)
+    expect(await db.as(user(A), `delete from public.print_jobs where id = $1 returning id`, [JOB_B])).toHaveLength(0)
   })
 
   it('only legal status transitions are allowed', async () => {
@@ -124,17 +134,42 @@ describe('tenant isolation between shop owners', () => {
     expect((await db.tryAs(user(A), `update public.print_jobs set status = 'pending' where id = $1`, [JOB_A])).error).toMatch(/illegal job status change/)
   })
 
-  it('heartbeat and billing summary only touch the caller\'s shop', async () => {
+  it('heartbeat only touches the caller\'s shop', async () => {
     await db.as(user(A), `select public.shop_heartbeat()`)
     const seen = await db.admin<{ id: string; seen: boolean }>(`select id, last_seen_at is not null seen from public.shops order by id`)
     expect(seen).toEqual([{ id: 'shop-a', seen: true }, { id: 'shop-b', seen: false }])
-    const billing = await db.as(user(A), `select * from public.my_shop_billing()`)
-    expect(billing.map(r => r.shop_id)).toEqual(['shop-a'])
+  })
+
+  it('owners cannot call disabled subscription or quota RPCs', async () => {
+    expect((await db.tryAs(user(A), `select * from public.my_shop_billing()`)).error).toMatch(/permission denied/)
+    expect((await db.tryAs(user(A), `select public.shop_jobs_this_month('shop-a')`)).error).toMatch(/permission denied/)
+    expect((await db.tryAs(user(A), `select public.plan_monthly_limit('free')`)).error).toMatch(/permission denied/)
   })
 
   it('owners cannot read billing events, cleanup runs or ops health', async () => {
     expect((await db.tryAs(user(A), `select * from public.billing_events`)).error).toMatch(/permission denied/)
     expect((await db.tryAs(user(A), `select * from public.cleanup_runs`)).error).toMatch(/permission denied/)
     expect((await db.tryAs(user(A), `select public.ops_health()`)).error).toMatch(/permission denied/)
+  })
+
+  it('deleting a shop cascades its operational data but preserves the owner auth account', async () => {
+    const C = '00000000-0000-4000-8000-00000000000c'
+    const JOB_C = '10000000-0000-4000-8000-00000000000c'
+    await db.admin(`insert into auth.users (id) values ($1)`, [C])
+    await db.admin(`insert into public.shops (id, owner_id, name, suspended_at) values ('delete-shop', $1, 'Delete Shop', now())`, [C])
+    await db.admin(
+      `insert into public.print_jobs (id, shop_id, customer_name, file_name, storage_path, status, status_token_hash)
+       values ($1::uuid, 'delete-shop', 'Test', 'test.pdf', 'delete-shop/test.pdf', 'pending', 'hash')`,
+      [JOB_C],
+    )
+    await db.admin(`insert into public.daily_counters (shop_id, queue_day, last_value) values ('delete-shop', current_date, 1)`)
+    await db.admin(`insert into public.shop_daily_totals (shop_id, day) values ('delete-shop', current_date)`)
+
+    await db.as(SERVICE, `delete from public.shops where id = 'delete-shop'`)
+    expect(await db.admin(`select id from public.shops where id = 'delete-shop'`)).toHaveLength(0)
+    expect(await db.admin(`select id from public.print_jobs where id = $1`, [JOB_C])).toHaveLength(0)
+    expect(await db.admin(`select shop_id from public.daily_counters where shop_id = 'delete-shop'`)).toHaveLength(0)
+    expect(await db.admin(`select shop_id from public.shop_daily_totals where shop_id = 'delete-shop'`)).toHaveLength(0)
+    expect(await db.admin(`select id from auth.users where id = $1`, [C])).toHaveLength(1)
   })
 })

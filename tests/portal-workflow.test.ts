@@ -24,7 +24,7 @@ import { jobLink, recentJobs, rememberJob, saveName, savedName } from '../apps/w
 import { DEFAULT_OPTIONS } from '../supabase/functions/_shared/jobRules.ts'
 
 const pdf = new TextEncoder().encode('%PDF-1.7\n%test\n')
-const input = { shopId: 'aman-singh', customerName: 'Asha', fileName: 'notes.pdf', pdf, options: { ...DEFAULT_OPTIONS, copies: 2 } }
+const input = { shopId: 'aman-singh', customerName: 'Asha', fileName: 'notes.pdf', pdf, options: { ...DEFAULT_OPTIONS, copies: 2 }, retentionMinutes: 30 as const }
 
 function mockBackend(opts: { createError?: string; uploadError?: boolean; submitError?: string } = {}) {
   const calls: string[] = []
@@ -32,10 +32,10 @@ function mockBackend(opts: { createError?: string; uploadError?: boolean; submit
     calls.push(`invoke:${name}`)
     if (name === 'create-job') {
       if (opts.createError) {
-        return { data: null, error: { context: new Response(JSON.stringify({ error: opts.createError }), { status: 402 }) } } as never
+        return { data: null, error: { context: new Response(JSON.stringify({ error: opts.createError }), { status: 409 }) } } as never
       }
-      expect(args?.body).toMatchObject({ shopId: 'aman-singh', customerName: 'Asha', fileName: 'notes.pdf', sizeBytes: pdf.byteLength, options: { copies: 2 } })
-      return { data: { jobId: 'job-1', statusToken: 'tok-1', uploadPath: 'aman-singh/job-1.pdf', uploadToken: 'up-1' }, error: null } as never
+      expect(args?.body).toMatchObject({ shopId: 'aman-singh', customerName: 'Asha', fileName: 'notes.pdf', sizeBytes: pdf.byteLength, options: { copies: 2 }, retentionMinutes: 30 })
+      return { data: { jobId: 'job-1', statusToken: 'tok-1', queueToken: '001', expiresInMinutes: 30, uploadPath: 'aman-singh/job-1.pdf', uploadToken: 'up-1' }, error: null } as never
     }
     if (name === 'submit-job') {
       if (opts.submitError) {
@@ -71,14 +71,14 @@ describe('submitPrintJob (create → upload → submit)', () => {
     const { calls } = mockBackend()
     const steps: string[] = []
     const job = await submitPrintJob(input, s => steps.push(s))
-    expect(job).toEqual({ jobId: 'job-1', statusToken: 'tok-1' })
+    expect(job).toEqual({ jobId: 'job-1', statusToken: 'tok-1', queueToken: '001', expiresInMinutes: 30 })
     expect(calls).toEqual(['invoke:create-job', 'upload', 'invoke:submit-job'])
     expect(steps).toEqual(['create', 'upload', 'verify'])
   })
 
-  it('shows the server message when the shop cannot take the job (e.g. quota)', async () => {
-    const { calls } = mockBackend({ createError: 'This shop has used all free uploads for this month.' })
-    await expect(submitPrintJob(input, () => {})).rejects.toThrow('used all free uploads')
+  it('shows the server message when the shop is not accepting orders', async () => {
+    const { calls } = mockBackend({ createError: 'This shop is not accepting jobs right now.' })
+    await expect(submitPrintJob(input, () => {})).rejects.toThrow('not accepting jobs')
     expect(calls).toEqual(['invoke:create-job'])
   })
 

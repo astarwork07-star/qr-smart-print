@@ -1,138 +1,192 @@
-# PrintMonk
+<!-- QR SMART PRINT | Repository landing page -->
+<p align="center">
+  <img src="assets/repository-banner.svg" alt="QR SMART PRINT — Scan, Upload, Print" width="100%" />
+</p>
 
-**Scan. Upload. Print.** PrintMonk was previously called **QR Print**. Existing shops, QR posters, links and settings keep working unchanged.
+<h1 align="center">QR SMART PRINT</h1>
 
-An open-source print counter for print shops and cyber cafés. A customer scans the shop's QR code, picks a PDF or photos on their phone, and the job appears on the shop PC, ready to print. There's no app to install, no Wi-Fi password and no WhatsApp forwarding.
+<p align="center">
+  <strong>Scan. Upload. Print.</strong><br/>
+  A simpler digital order queue for local print shops.
+</p>
 
-**Privacy comes first.** Customers' documents (ID cards, certificates) never sit in a public bucket. Only the shop that received a file can open it, and it is deleted automatically after printing or within 24 hours.
+<p align="center">
+  <a href="https://qr-smart-print-virid.vercel.app/"><strong>🌐 Open live platform</strong></a>
+  ·
+  <a href="https://github.com/astarwork07-star/qr-smart-print/issues">Report an issue</a>
+  ·
+  <a href="https://github.com/astarwork07-star/qr-smart-print/pulls">Contribute</a>
+</p>
 
-> Status: **MVP / early development.** The cloud flow works end to end. LAN-only mode, end-to-end encryption and payments are on the [roadmap](#roadmap).
+<p align="center">
+  <img alt="React" src="https://img.shields.io/badge/React-Frontend-149ECA?style=flat-square&logo=react&logoColor=white"/>
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-Build-646CFF?style=flat-square&logo=vite&logoColor=white"/>
+  <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Backend-3FCF8E?style=flat-square&logo=supabase&logoColor=white"/>
+  <img alt="Vercel" src="https://img.shields.io/badge/Hosted_on-Vercel-111111?style=flat-square&logo=vercel&logoColor=white"/>
+  <img alt="License" src="https://img.shields.io/badge/License-MIT-2563EB?style=flat-square"/>
+</p>
 
-## Documentation
+---
 
-Read the full documentation in [**docs/**](docs/README.md):
-- [The problem and the market](docs/01-problem-and-market.md)
-- [Product guide](docs/02-product-guide.md) (shops and customers)
-- [Architecture and security](docs/03-architecture-and-security.md)
-- [Business model and roadmap](docs/04-business-model-and-roadmap.md)
+## ✨ What is QR SMART PRINT?
 
-## How it works
+QR SMART PRINT is a cloud-based, multi-shop printing platform built for photocopy centres, printing shops, cyber cafés, CSC centres and stationery stores.
 
-```
- Customer phone                         Supabase                          Shop PC (PrintMonk Desk)
- ──────────────                         ────────                          ───────────────────────
- /s/<shop-id>  ── create-job ─────────► Edge Function: validates shop,
-                                        rate-limits by IP, inserts job,
-               ◄─ signed upload URL ──  returns a one-time upload URL
- upload PDF ─────────────────────────► private bucket "jobs"
-               ── submit-job ─────────► checks it is a real PDF, counts
-                                        pages, job -> "pending"  ───────► Realtime: new job appears
- /j/<job>#token ◄─ status (polling) ─── job_status_public(token)           Print -> SumatraPDF / CUPS
-                                                                          job -> "printed", file deleted
-                                        cleanup (cron): deletes anything
-                                        left after 24 h
-```
+Each shop gets its own QR code. Customers scan it, upload their documents and select print preferences from their phone. The shopkeeper receives the order in a live dashboard and handles printing manually with the shop's existing printer.
 
-| Folder | What it is |
-|---|---|
-| [`apps/web`](apps/web) | Customer portal (React + Vite). Mobile-first, English and Hindi. Photos are converted to one PDF on the phone (EXIF rotation fixed, resized) |
-| [`apps/desktop`](apps/desktop) | **PrintMonk Desk**, the shop app (Tauri 2: Rust + React). Live queue, silent printing, QR poster, prices |
-| [`supabase/migrations`](supabase/migrations) | Schema, Row Level Security, storage policies and RPCs, with every security rule in one file |
-| [`supabase/functions`](supabase/functions) | Edge Functions: `create-job`, `submit-job`, `cleanup`, plus `_shared/jobRules.ts` (validation shared with both apps) |
-| [`tests`](tests) | Vitest tests for the shared rules and the PDF builder |
-| [`docs/nearbyprint-review.md`](docs/nearbyprint-review.md) | The review of an earlier project that motivated this design |
+**No customer account. No WhatsApp file forwarding. No separate customer app installation.**
 
-## Security model
+## 🔄 How it works
 
-- **Customers (anon key) have no direct table access.** They can only call `shop_public()`, `job_status_public(job, token)` and the two Edge Functions.
-- **Each job has a random secret token.** The token is kept in the status link's `#fragment`, which browsers never send to servers. The database stores only its SHA-256 hash.
-- **Shop owners see only their own shop and jobs**, and can only make legal status changes (`pending → printing → printed`, or `rejected`). A trigger enforces this, and column privileges stop owners editing anything else.
-- **Files go to a private bucket**, PDF only, 25 MB maximum. Uploads go through one-time signed URLs, and the server re-checks the PDF and counts its pages before the shop sees the job.
-- **Rate limits are enforced on the server:** per IP (hashed with a salt) and per shop queue.
-- **"Online" is computed with the database clock**, so the PC's and the phone's clocks don't have to agree. The desktop heartbeat runs in a Web Worker so it keeps going while the window is minimised.
-- **The desktop app has a strict CSP and only `core:default` Tauri permissions.** The document reaches Rust as a raw byte body, and Rust checks it is a PDF before writing a temp file. That temp file is always deleted.
+1. **Shop creates its workspace** and shares its unique QR code.
+2. **Customer scans the QR code** using a phone camera.
+3. **Customer uploads documents** and chooses the required print settings.
+4. **A queue token is generated** so the customer can track the request.
+5. **Shopkeeper manages the order** from the shop dashboard and prints using the existing printer.
+6. **The customer checks the order status** using the tracking link.
 
-## Quick start (local development)
+## 🚀 Platform capabilities
 
-Requirements: Node 20+, Rust (stable), the [Supabase CLI](https://supabase.com/docs/guides/cli) and Docker. On Windows you also need the MSVC Build Tools, the usual [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/), and [SumatraPDF](https://www.sumatrapdfreader.org/) for printing:
+| Area | Included capabilities |
+| --- | --- |
+| Shop workspaces | Individual shop accounts and isolated shop workspaces |
+| QR ordering | Shop-specific QR code, upload link and printable poster |
+| Customer uploads | PDF, JPG and PNG files; 1–3 files per order, up to 15 MB per original file |
+| Print preferences | Copies, colour or black-and-white, paper size and single- or double-sided |
+| Order queue | Daily shop-specific queue token, live dashboard and status updates |
+| Customer tracking | Order status page without creating an account |
+| Shop controls | Document access, order actions, sound alerts and shop settings |
+| Document handling | Customer-side and shop-side document editing, private storage and scheduled retention |
 
-```powershell
-winget install SumatraPDF.SumatraPDF
-```
+## 🛡️ Privacy and security
 
-```powershell
-npm install
-supabase start                      # local Postgres, Auth, Storage, Realtime
-supabase db reset                   # applies supabase/migrations
-supabase functions serve            # runs create-job / submit-job / cleanup
-Copy-Item .env.example .env         # then paste the anon key printed by `supabase start`
-npm run dev:web                     # customer portal on http://localhost:5173
-npm run dev:desktop                 # shop app (Tauri window)
-```
+Customer documents can contain sensitive information. The platform is designed to keep those files private.
 
-1. In the desktop app, create an account and then a shop, for example `my-shop`.
-2. Open `http://localhost:5173/s/my-shop` on your phone (use your PC's LAN IP), or scan the QR code shown in the app.
-3. Upload a file. It appears in the desktop queue instantly. Pick a printer in Settings and press **Print**.
+- Supabase Storage uses a private bucket.
+- Short-lived signed links control document access.
+- Server-side validation checks incoming uploads.
+- Supabase Row Level Security (RLS) supports shop-to-shop data isolation.
+- Scheduled cleanup removes documents according to the configured retention policy.
+- Never place service-role keys, private credentials or customer documents in the repository.
 
-> **Windows + Rust note:** Tauri needs the **MSVC** toolchain. If `rustup show` says `windows-gnu` is your default, use `cargo +stable-x86_64-pc-windows-msvc ...` or run `rustup default stable-msvc`.
+Security depends on correct backend configuration and deployment. Review the security documentation and test tenant isolation before handling real customer documents.
 
-## Deploying
+## 🧰 Technology
 
-**Vercel + Supabase (recommended):** Vercel builds the portal on every push, and GitHub Actions deploys the backend to Supabase Cloud. The one-time setup is described in [docs/deploy-vercel.md](docs/deploy-vercel.md).
+- **Frontend:** React, TypeScript and Vite
+- **Backend:** Supabase Auth, PostgreSQL, Storage, Realtime and Edge Functions
+- **Hosting:** Vercel
+- **Source control and automation:** GitHub and GitHub Actions
 
-**Hostinger + Supabase:** see [docs/deploy-hostinger.md](docs/deploy-hostinger.md).
+The project is designed around free-tier services and a **₹0 software budget target**. Provider free-tier limits apply. Paid services, upgrades and APIs should not be enabled without explicit approval.
 
-**Manual deploy to any static host:**
+## 📁 Repository map
 
-1. Create a Supabase project, then link it and push the schema and functions:
-   ```powershell
-   supabase link --project-ref <ref>
-   supabase db push
-   supabase functions deploy create-job --no-verify-jwt
-   supabase functions deploy submit-job --no-verify-jwt
-   supabase functions deploy cleanup --no-verify-jwt
-   supabase secrets set IP_HASH_SALT=<random> CLEANUP_SECRET=<random> PORTAL_ORIGIN=https://print.example.com
-   ```
-2. Schedule cleanup: edit and run [`supabase/cron.sql.example`](supabase/cron.sql.example) once in the SQL editor.
-3. Deploy `apps/web/dist` to any static host (Cloudflare Pages, Vercel, Netlify), using an SPA fallback to `index.html`.
-4. Build the desktop installer with `npm run build:desktop`, with `.env` pointing at your project.
-5. If you self-host Supabase on your own domain, add it to `connect-src` in [`tauri.conf.json`](apps/desktop/src-tauri/tauri.conf.json).
-
-Optional Edge Function settings: `IP_JOBS_PER_10_MIN` (default 15) and `SHOP_MAX_OPEN_JOBS` (default 200).
-
-## Development
-
-```powershell
-npm test               # Vitest: shared rules + PDF builder
-npm run test:rust      # Rust: printing command lines, validation, parsing
-npm run typecheck      # both apps
+```text
+qr-smart-print/
+├── apps/
+│   └── web/                  # Customer portal and shop dashboard
+├── supabase/
+│   ├── migrations/           # Database schema, RLS and storage policies
+│   └── functions/            # Server-side order and admin functions
+├── shared/                   # Shared application constants and utilities
+├── tests/                    # Automated tests
+├── docs/                     # Product, setup and deployment documentation
+├── assets/
+│   └── repository-banner.svg # GitHub README banner
+├── .github/
+│   └── workflows/            # CI and Android build automation
+├── .env.example              # Environment variable template
+└── package.json              # Workspace scripts and dependencies
 ```
 
-## Releasing the desktop app
+## ⚙️ Run locally
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\prepare-sumatra.ps1   # bundles SumatraPDF (Windows)
-npm run build:desktop
+### Requirements
+
+- Node.js 20 or newer
+- npm
+- A Supabase project for a connected backend
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/astarwork07-star/qr-smart-print.git
+cd qr-smart-print
 ```
 
-Attach the installer to the GitHub release under its versioned name **and** under both fixed names: `PrintMonk-Desk-setup.exe` (new) and `QR-Print-Desk-setup.exe` (legacy, still linked from the website and older docs). `releases/latest/download/<fixed name>` then always serves the newest version.
+### 2. Install dependencies
 
-## Brand
+```bash
+npm ci
+```
 
-Brand name, tagline, colours and the values that must never change (app identifier, portal origin, `/s/` and `/j/` routes, saved-settings keys, download names) live in [`shared/brand.ts`](shared/brand.ts), imported by both apps as `@brand`. See [docs/product/PHASE-0-AUDIT.md §6](docs/product/PHASE-0-AUDIT.md) for why.
+### 3. Configure environment variables
 
-## Roadmap
+Copy `.env.example` to `.env` in the repository root and add your Supabase project URL and publishable/anon key:
 
-- [ ] **LAN mode**: the desktop app serves the portal on the shop Wi-Fi with a pairing token in the QR code, so it works with no internet
-- [ ] **End-to-end encryption**: the phone encrypts with the shop's public key, so the server only ever stores ciphertext
-- [ ] Bundle SumatraPDF in the Windows installer (GPLv3 notice included)
-- [ ] PDF preview and page-range selection in the portal
-- [ ] UPI payment link with per-shop pricing
-- [ ] "Appear as a network printer" (IPP Everywhere / AirPrint) for walk-in laptops
-- [ ] GitHub Actions: tests and signed installers for Windows, macOS and Linux
+```env
+VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
+```
 
-## Licence
+Use only the browser-safe publishable/anon key in frontend configuration. **Never use a Supabase service-role key in the web app.**
 
-[MIT](LICENSE). Contributions are welcome under the same licence.
+### 4. Start the web app
 
-SumatraPDF, which the Windows app uses for silent printing, is a separate program under GPLv3. It is not part of this repository. If you ship it inside an installer, include its licence and a link to its source code.
+```bash
+npm run dev:web
+```
+
+Open the local Vite URL shown in your terminal (normally `http://localhost:5173`).
+
+> Before applying database migrations or Edge Functions to a hosted project, review the deployment guide and confirm that you are targeting the intended Supabase project.
+
+## 📚 Documentation
+
+- [Project roadmap and requirements](docs/QR-SMART-PRINT-ROADMAP.md)
+- [Netlify deployment notes](docs/NETLIFY-DEPLOYMENT.md)
+
+See the `docs/` directory for additional project documentation.
+
+## 🧪 Quality checks
+
+Run the checks available in the repository before submitting changes:
+
+```bash
+npm test
+npm run typecheck
+```
+
+If you change database policies or Edge Functions, include relevant authorization and tenant-isolation tests.
+
+## 🗺️ Roadmap
+
+The roadmap is maintained alongside the product requirements. Priority areas include:
+
+- End-to-end testing of the complete customer-to-shop order journey
+- Cross-shop access and file-isolation verification
+- Document retention and deletion verification
+- PWA installation and mobile usability checks
+- Platform administrator access and operational checks
+
+## 🤝 Contributing
+
+Suggestions and bug reports are welcome.
+
+1. Open an issue describing the problem or proposed improvement.
+2. Create a focused branch for your change.
+3. Keep changes scoped and avoid committing secrets or real customer files.
+4. Run the relevant tests and type checks.
+5. Open a pull request with a clear summary and test results.
+
+## 📄 Licence
+
+This repository is distributed under the MIT licence. See [LICENSE](LICENSE) for the full terms and copyright notice.
+
+---
+
+<p align="center">
+  <strong>Built with care by STARK TECH</strong><br/>
+  <sub>QR SMART PRINT · Scan. Upload. Print.</sub>
+</p>

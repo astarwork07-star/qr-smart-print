@@ -38,6 +38,12 @@ grant usage on schema storage to anon, authenticated, service_role;
 grant select, insert, update, delete on storage.objects to anon, authenticated, service_role;
 grant execute on function storage.foldername(text) to anon, authenticated, service_role;
 
+-- Supabase Vault stand-in for migration parsing. Tests intentionally keep it empty.
+create schema vault;
+create table vault.decrypted_secrets (name text primary key, decrypted_secret text not null);
+grant usage on schema vault to service_role;
+grant select on vault.decrypted_secrets to service_role;
+
 create publication supabase_realtime;
 
 grant usage on schema public to anon, authenticated, service_role;

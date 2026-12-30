@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [master, main]
+    branches: [master, main, qr-smart-print-dev]
   pull_request:
 
 permissions:
@@ -11,6 +11,8 @@ permissions:
 jobs:
   web-and-rules:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -19,20 +21,39 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Build production web app
+        env:
+          VITE_SUPABASE_URL: https://lentkerioyfmewuxdqnn.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_PhKF1b4DdAHMD-pw3cit2w_Jm_oZFs-
+        run: npm run build:web
       - run: npm run typecheck
-
-  desktop-rust:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - name: Tauri system dependencies
+      - name: Package downloadable PWA web build
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+          mkdir -p package
+          cp -R apps/web/dist/. package/
+          cp docs/WEB-APP-INSTALL.md package/INSTALL.md
+          cd package
+          zip -r ../qr-smart-print-web-preview.zip .
+      - name: Upload web preview ZIP
+        uses: actions/upload-artifact@v4
         with:
-          workspaces: apps/desktop/src-tauri
-      - name: Placeholder frontend for tauri::generate_context!
-        run: mkdir -p apps/desktop/dist && echo '<!doctype html>' > apps/desktop/dist/index.html
-      - run: cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
+          name: qr-smart-print-web-preview
+          path: qr-smart-print-web-preview.zip
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish GitHub preview release
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-preview]')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0-preview.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          name: QR SMART PRINT preview ${{ github.run_number }}
+          prerelease: true
+          draft: false
+          generate_release_notes: true
+          body: |
+            Preview build of the QR SMART PRINT cloud web app.
+
+            The attached ZIP is a static PWA web build, not an Android APK or Windows EXE. Install from the deployed HTTPS website using the browser's Install app option. See INSTALL.md inside the ZIP.
+          files: qr-smart-print-web-preview.zip
+
