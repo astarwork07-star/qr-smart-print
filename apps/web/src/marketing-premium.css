@@ -225,3 +225,118 @@ body {
   .app-portal .shell > form.stack, .app-portal .shell > section.stack { animation: none !important; }
   .feature, .step-card, .plan-card, .btn, .dropzone { transition: none !important; }
 }
+
+
+/* Second-pass polish: richer product storytelling and low-cost CSS motion. */
+.hero-visual { position: relative; }
+.hero-visual::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 7%; left: -4%;
+  width: 108%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(244 119 53 / .55), transparent);
+  box-shadow: 0 0 16px rgb(244 119 53 / .22);
+  pointer-events: none;
+  animation: qsp-scan-line 7s ease-in-out infinite;
+}
+.hero-visual::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 3%; bottom: -2%;
+  width: 42%; height: 48%;
+  border-radius: 50%;
+  background: rgb(244 119 53 / .12);
+  filter: blur(50px);
+  pointer-events: none;
+  animation: qsp-ambient 8s ease-in-out infinite;
+}
+.hero-meta { letter-spacing: .01em; }
+.showcase { gap: clamp(24px, 4vw, 48px); }
+.showcase .shot-frame, .showcase .ds-card { border-radius: 22px; }
+.showcase-phones .shot-phone { transition: transform .3s ease; }
+.showcase-phones .shot-phone:first-child { transform: translateY(14px) rotate(-2deg); }
+.showcase-phones .shot-phone:last-child { transform: translateY(-8px) rotate(2deg); }
+.showcase-phones:hover .shot-phone:first-child { transform: translateY(7px) rotate(-1deg); }
+.showcase-phones:hover .shot-phone:last-child { transform: translateY(-14px) rotate(1deg); }
+.use-case .ds-card, .docs-cards .feature, .grid-3 .feature {
+  position: relative; overflow: hidden;
+}
+.use-case .ds-card::after, .docs-cards .feature::after, .grid-3 .feature::after {
+  content: ""; position: absolute; width: 150px; height: 150px; right: -75px; bottom: -88px;
+  border: 1px solid rgb(244 119 53 / .13); border-radius: 50%;
+  box-shadow: 0 0 0 15px rgb(244 119 53 / .035), 0 0 0 32px rgb(244 119 53 / .02);
+  pointer-events: none;
+}
+.section-head { max-width: 760px; }
+.section-head .eyebrow { letter-spacing: .13em; }
+.section-white .ds-card { background: linear-gradient(145deg, #fff, #fffaf6); }
+.faq-item, .faq-list details { border-color: #efdfd1; border-radius: 15px; }
+.cta-band, .cta-section {
+  position: relative; overflow: hidden;
+  border-radius: 26px;
+  background: radial-gradient(ellipse at 90% 10%, rgb(244 119 53 / .25), transparent 24rem), #29231f;
+}
+.cta-band::after, .cta-section::after {
+  content: ""; position: absolute; right: -80px; top: -160px; width: 360px; height: 360px;
+  border: 1px solid rgb(255 255 255 / .14); border-radius: 50%;
+  box-shadow: 0 0 0 30px rgb(255 255 255 / .035), 0 0 0 70px rgb(255 255 255 / .025);
+  animation: qsp-hero-orbit 44s linear infinite;
+  pointer-events: none;
+}
+.site-footer { margin-top: 36px; }
+.site-footer .footer-grid { padding-top: 54px; padding-bottom: 42px; }
+.site-footer a { transition: color .18s ease, opacity .18s ease; }
+.site-footer a:hover { color: #fff; }
+
+.app-portal .shell > form.stack::before {
+  content: "SECURE CUSTOMER UPLOAD";
+  display: block;
+  width: fit-content;
+  padding: 7px 10px;
+  margin-bottom: -4px;
+  border: 1px solid #f3dfd0;
+  border-radius: 999px;
+  background: #fff8f1;
+  color: #a94714;
+  font-size: .65rem;
+  font-weight: 850;
+  letter-spacing: .12em;
+}
+.app-portal .file-row {
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid #f0e2d5;
+  border-radius: 11px;
+  background: #fff;
+}
+.app-portal .file-name { font-weight: 650; color: #3c342e; }
+.app-portal .dropzone:focus-visible { outline: 3px solid rgb(244 119 53 / .35); outline-offset: 3px; }
+.app-portal .notice { border: 1px solid transparent; border-radius: 14px; }
+.app-portal .notice.warn { border-color: #f2dfaa; }
+.app-portal .notice.error { border-color: #f0caca; }
+.app-portal .status-label { letter-spacing: -.025em; }
+.app-portal .queue-number { text-shadow: 0 8px 22px rgb(185 80 24 / .12); }
+.app-portal .primary.big { letter-spacing: -.01em; }
+.app-portal .primary.big:focus-visible { box-shadow: 0 0 0 4px rgb(244 119 53 / .18); }
+.app-portal .shell > section.stack .card { background: linear-gradient(145deg, #fff, #fffaf6); }
+
+@keyframes qsp-scan-line {
+  0%, 100% { transform: translateY(0); opacity: 0; }
+  15%, 80% { opacity: .8; }
+  50% { transform: translateY(290px); opacity: .55; }
+}
+@keyframes qsp-ambient {
+  0%, 100% { transform: scale(.9) translate3d(0,0,0); opacity: .55; }
+  50% { transform: scale(1.12) translate3d(-12px,-8px,0); opacity: .9; }
+}
+@media (max-width: 760px) {
+  .hero-visual::before { display: none; }
+  .showcase-phones .shot-phone:first-child,
+  .showcase-phones .shot-phone:last-child { transform: none; }
+  .cta-band, .cta-section { border-radius: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-visual::before, .hero-visual::after, .cta-band::after, .cta-section::after { animation: none !important; }
+}
