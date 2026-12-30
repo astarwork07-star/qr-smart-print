@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { ownerClient, ownerConfigError } from '../lib/ownerClient'
 import { usePageMeta } from '../lib/meta'
-import AdsManager from './AdsManager'
 
 type AdminShop = {
   id: string
@@ -170,7 +169,6 @@ export default function PlatformAdmin() {
         </div>
       )}
       <p className="owner-footnote">Suspension blocks new customer orders while preserving the shop owner's account, settings, existing orders and uploaded documents. Reactivation restores the shop's previous accepting-orders preference. Permanent shop deletion is not available in this panel.</p>
-      <AdsManager />
     </section>
   )
 }
