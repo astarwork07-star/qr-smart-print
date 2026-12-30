@@ -96,7 +96,7 @@ export default function AdsManager() {
     <div className="owner-admin-shops">
       {ads.map(ad => <article className="owner-admin-shop" key={ad.id}>
         <div className="owner-admin-shop-head"><div><strong>{ad.title}</strong><p>{ad.advertiser_name}</p></div><span className={'owner-status ' + (ad.is_active ? 'printed' : 'pending')}>{ad.is_active ? 'Active' : 'Inactive'}</span></div>
-        <p className="owner-muted small">{placements.find(([value]) => value === ad.placement)?.[1]} · {ad.impressions} impressions · {ad.clicks} clicks</p>
+        <p className="owner-muted small">{placements.find(([value]) => value === ad.placement)?.[1]}</p>
         <p className="owner-muted small">{ad.description}</p>
         <div className="owner-order-actions">
           <button className={ad.is_active ? 'owner-danger small' : 'owner-primary small'} disabled={busy} onClick={() => void activate(ad, !ad.is_active)}>{ad.is_active ? 'Deactivate' : 'Activate'}</button>
