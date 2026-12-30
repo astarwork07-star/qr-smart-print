@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import SiteFooter from './components/SiteFooter'
+import PageSkeleton from './components/PageSkeleton'
 import SiteHeader from './components/SiteHeader'
 import { Container } from './components/ui'
 import { useI18n } from './lib/i18n'
@@ -75,13 +76,13 @@ export default function App() {
       />
       <main id="main" tabIndex={-1}>
         {route.page === 'platform-admin' ? (
-          <Suspense fallback={<p className="muted">Loading platform controls…</p>}><PlatformAdmin /></Suspense>
+          <Suspense fallback={<PageSkeleton label="Loading platform controls" />}><PlatformAdmin /></Suspense>
         ) : route.page === 'dashboard' ? (
-          <Suspense fallback={<p className="muted">Loading dashboard…</p>}><Dashboard /></Suspense>
+          <Suspense fallback={<PageSkeleton label="Loading shop dashboard" />}><Dashboard /></Suspense>
         ) : route.page === 'shop' || route.page === 'job' ? (
           <div className="shell">
             <PortalMeta lang={i18n.lang} />
-            <Suspense fallback={<p className="muted">…</p>}>
+            <Suspense fallback={<PageSkeleton label="Loading customer portal" variant="portal" />}>
               <Portal route={route} t={i18n.t} />
             </Suspense>
           </div>
