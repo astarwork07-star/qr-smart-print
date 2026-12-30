@@ -124,7 +124,7 @@ async function handle(req: Request, cors: Record<string, string>): Promise<Respo
     const imageUrl = String(body.image_url)
     const targetUrl = String(body.target_url)
     if (!imageUrl.startsWith('https://') || !targetUrl.startsWith('https://')) return errorResponse(400, 'Use secure HTTPS links for the image and destination', cors)
-    const startsAt = typeof body.starts_at === 'string' ? body.starts_at : new Date().toISOString()
+    const startsAt = typeof body.starts_at === 'string' && body.starts_at ? body.starts_at : new Date().toISOString()
     const endsAt = typeof body.ends_at === 'string' && body.ends_at ? body.ends_at : null
     const { data, error } = await admin.from('advertisements').insert({
       advertiser_name: String(body.advertiser_name).trim(),
