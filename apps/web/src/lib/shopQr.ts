@@ -2,14 +2,13 @@ export function shopCustomerUrl(origin: string, shopId: string): string {
   return new URL('/s/' + encodeURIComponent(shopId), origin).toString()
 }
 
-// Use QuickChart as the primary renderer. Its "text" parameter is the
-// documented QR payload parameter; the fallback uses QRServer's "data".
+// QRServer is the primary renderer; QuickChart is the independent fallback.
 export function shopQrImageUrl(customerUrl: string): string {
-  return 'https://quickchart.io/qr?size=480&margin=2&format=png&text=' + encodeURIComponent(customerUrl)
+  return 'https://api.qrserver.com/v1/create-qr-code/?size=480x480&format=png&margin=16&data=' + encodeURIComponent(customerUrl)
 }
 
 export function shopQrFallbackImageUrl(customerUrl: string): string {
-  return 'https://api.qrserver.com/v1/create-qr-code/?size=480x480&format=png&margin=16&data=' + encodeURIComponent(customerUrl)
+  return 'https://quickchart.io/qr?size=480&margin=2&format=png&text=' + encodeURIComponent(customerUrl)
 }
 
 function escapeHtml(value: string): string {
@@ -26,12 +25,12 @@ export function shopPosterHtml(shopName: string, customerUrl: string, qrImageUrl
     '</head><body><main class="poster"><div class="brand">QR SMART PRINT</div>',
     '<h1>' + escapeHtml(shopName) + '</h1>',
     '<p>Send your documents from your phone. Scan this QR code to place your print order.</p>',
-    '<img src="' + escapeHtml(qrImageUrl) + '" onerror="this.onerror=null;this.src=\'' + escapeHtml(fallbackQrUrl) + '\'" alt="QR code to upload documents to ' + escapeHtml(shopName) + '">',
+    '<img src="' + escapeHtml(qrImageUrl) + '" data-fallback="' + escapeHtml(fallbackQrUrl) + '" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback=\'\'}else{this.alt=\'QR image unavailable. Use the shop link below.\';this.style.display=\'none\'}" alt="QR code to upload documents to ' + escapeHtml(shopName) + '">',
     '<div class="url">' + escapeHtml(customerUrl) + '</div>',
     '<p class="footer">Choose your print options · Submit your files · Collect your prints at this shop.</p>',
     shopDetails ? '<p class="shop-details">' + shopDetails + '</p>' : '',
     '<p class="powered">Powered by QR SMART PRINT</p>',
-    '</main><script>window.addEventListener("load",function(){var qr=document.querySelector("img");if(qr.complete&&qr.naturalWidth){setTimeout(function(){window.focus();window.print()},350)}else{qr.addEventListener("load",function(){setTimeout(function(){window.focus();window.print()},350)},{once:true})}});</script>',
+    '</main><script>window.addEventListener("load",function(){var qr=document.querySelector("img");function printWhenReady(){setTimeout(function(){window.focus();window.print()},350)}if(qr.complete&&qr.naturalWidth){printWhenReady()}else{qr.addEventListener("load",printWhenReady,{once:true})}});</script>',
     '</body></html>'
   ].join('')
 }
