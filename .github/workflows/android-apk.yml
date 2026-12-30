@@ -1,0 +1,216 @@
+name: Build QR SMART PRINT Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [qr-smart-print-dev]
+    paths:
+      - ".github/workflows/android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out development branch
+        uses: actions/checkout@v5
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Create Android WebView wrapper
+        shell: bash
+        run: |
+          mkdir -p android-wrapper/app/src/main/java/com/starktech/qrsmartprint
+          mkdir -p android-wrapper/app/src/main/res/values
+          mkdir -p android-wrapper/app/src/main/res/drawable
+          mkdir -p android-wrapper/app/src/main/res/mipmap-anydpi-v26
+
+          cat > android-wrapper/settings.gradle <<'EOF'
+          pluginManagement {
+              repositories { google(); mavenCentral(); gradlePluginPortal() }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories { google(); mavenCentral() }
+          }
+          rootProject.name = "QRSmartPrint"
+          include(":app")
+          EOF
+
+          cat > android-wrapper/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.7.3' apply false
+          }
+          EOF
+
+          cat > android-wrapper/app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+          }
+          android {
+              namespace 'com.starktech.qrsmartprint'
+              compileSdk 35
+              defaultConfig {
+                  applicationId 'com.starktech.qrsmartprint'
+                  minSdk 23
+                  targetSdk 35
+                  versionCode 1
+                  versionName '1.0.0'
+              }
+          }
+          EOF
+
+          cat > android-wrapper/app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <application
+                  android:allowBackup="false"
+                  android:label="QR SMART PRINT"
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar"
+                  android:usesCleartextTraffic="false"
+                  android:icon="@drawable/qr_logo">
+                  <activity
+                      android:name=".MainActivity"
+                      android:configChanges="keyboard|keyboardHidden|orientation|screenSize"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > android-wrapper/app/src/main/res/drawable/qr_logo.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="512dp" android:height="512dp" android:viewportWidth="512" android:viewportHeight="512">
+              <path android:fillColor="#2563EB" android:pathData="M0,0h512v512h-512z"/>
+              <path android:fillColor="#FFFFFF" android:pathData="M148,96h216a32,32 0,0 1,32 32v256a32,32 0,0 1,-32 32h-216a32,32 0,0 1,-32 -32v-256a32,32 0,0 1,32 -32z"/>
+              <path android:fillColor="#2563EB" android:pathData="M164,154h70v70h-70zM278,154h70v70h-70zM164,272h70v70h-70z"/>
+              <path android:fillColor="#10B981" android:pathData="M278,272h22v22h-22zM326,272h22v22h-22zM278,320h22v22h-22zM326,320h22v22h-22z"/>
+          </vector>
+          EOF
+
+          cat > android-wrapper/app/src/main/java/com/starktech/qrsmartprint/MainActivity.java <<'EOF'
+          package com.starktech.qrsmartprint;
+
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.ValueCallback;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import android.content.Intent;
+          import android.net.Uri;
+
+          public class MainActivity extends Activity {
+              private static final int FILE_CHOOSER_REQUEST = 1001;
+              private WebView webView;
+              private ValueCallback<Uri[]> fileCallback;
+
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  webView = new WebView(this);
+                  setContentView(webView);
+                  WebSettings settings = webView.getSettings();
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  settings.setAllowFileAccess(false);
+                  settings.setAllowContentAccess(true);
+                  settings.setSupportZoom(false);
+                  webView.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                          Uri uri = request.getUrl();
+                          String host = uri.getHost();
+                          if ("qr-smart-print.vercel.app".equals(host)) return false;
+                          if ("lentkerioyfmewuxdqnn.supabase.co".equals(host)) return false;
+                          if ("https".equals(uri.getScheme())) {
+                              startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                              return true;
+                          }
+                          return true;
+                      }
+                  });
+                  webView.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                          if (fileCallback != null) fileCallback.onReceiveValue(null);
+                          fileCallback = callback;
+                          Intent intent = params.createIntent();
+                          try {
+                              startActivityForResult(intent, FILE_CHOOSER_REQUEST);
+                              return true;
+                          } catch (Exception e) {
+                              fileCallback = null;
+                              return false;
+                          }
+                      }
+                  });
+                  if (savedInstanceState == null) {
+                      webView.loadUrl("https://qr-smart-print.vercel.app/");
+                  } else {
+                      webView.restoreState(savedInstanceState);
+                  }
+              }
+
+              @Override
+              protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+                  super.onActivityResult(requestCode, resultCode, data);
+                  if (requestCode == FILE_CHOOSER_REQUEST && fileCallback != null) {
+                      Uri[] result = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+                      fileCallback.onReceiveValue(result);
+                      fileCallback = null;
+                  }
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (webView != null && webView.canGoBack()) webView.goBack();
+                  else super.onBackPressed();
+              }
+
+              @Override
+              protected void onSaveInstanceState(Bundle outState) {
+                  super.onSaveInstanceState(outState);
+                  if (webView != null) webView.saveState(outState);
+              }
+
+              @Override
+              protected void onDestroy() {
+                  if (fileCallback != null) fileCallback.onReceiveValue(null);
+                  if (webView != null) webView.destroy();
+                  super.onDestroy();
+              }
+          }
+          EOF
+
+      - name: Build installable debug APK
+        working-directory: android-wrapper
+        run: gradle --no-daemon assembleDebug
+
+      - name: Rename APK
+        run: cp android-wrapper/app/build/outputs/apk/debug/app-debug.apk QR-SMART-PRINT-Android.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: QR-SMART-PRINT-Android-APK
+          path: QR-SMART-PRINT-Android.apk
+          if-no-files-found: error
+          retention-days: 30
