@@ -4,8 +4,6 @@ on:
   workflow_dispatch:
   push:
     branches: [qr-smart-print-dev]
-    paths:
-      - ".github/workflows/android-apk.yml"
 
 permissions:
   contents: read
