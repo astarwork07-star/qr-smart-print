@@ -5,6 +5,7 @@ import { ownerClient, ownerConfigError } from '../lib/ownerClient'
 import { usePageMeta } from '../lib/meta'
 import { shopCustomerUrl, shopPosterHtml, shopQrFallbackImageUrl, shopQrImageUrl } from '../lib/shopQr'
 import DocumentEditor from '../components/DocumentEditor'
+import PageSkeleton from '../components/PageSkeleton'
 
 type Shop = {
   id: string
@@ -413,7 +414,7 @@ export default function Dashboard() {
   }
 
   if (ownerConfigError) return <div className="owner-page"><div className="owner-alert">{ownerConfigError}</div></div>
-  if (!authReady) return <div className="owner-page"><p>Loading your workspace…</p></div>
+  if (!authReady) return <PageSkeleton label="Loading your workspace" />
 
   if (!session || !user) {
     return (
@@ -438,7 +439,7 @@ export default function Dashboard() {
     )
   }
 
-  if (user && !shopReady) return <div className="owner-page"><p>Loading your shop…</p></div>
+  if (user && !shopReady) return <PageSkeleton label="Loading your shop" />
 
   if (!shop) {
     return (
