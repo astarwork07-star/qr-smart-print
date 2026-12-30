@@ -2,16 +2,18 @@ export function shopCustomerUrl(origin: string, shopId: string): string {
   return new URL('/s/' + encodeURIComponent(shopId), origin).toString()
 }
 
+// Use QuickChart as the primary renderer. Its "text" parameter is the
+// documented QR payload parameter; the fallback uses QRServer's "data".
 export function shopQrImageUrl(customerUrl: string): string {
-  return 'https://api.qrserver.com/v1/create-qr-code/?size=480x480&format=png&margin=16&data=' + encodeURIComponent(customerUrl)
-}
-
-export function shopQrFallbackImageUrl(customerUrl: string): string {
   return 'https://quickchart.io/qr?size=480&margin=2&format=png&text=' + encodeURIComponent(customerUrl)
 }
 
+export function shopQrFallbackImageUrl(customerUrl: string): string {
+  return 'https://api.qrserver.com/v1/create-qr-code/?size=480x480&format=png&margin=16&data=' + encodeURIComponent(customerUrl)
+}
+
 function escapeHtml(value: string): string {
-  return value.replace(/[&<>\"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;' })[char]!)
+  return value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!)
 }
 
 export function shopPosterHtml(shopName: string, customerUrl: string, qrImageUrl: string, contactPhone = '', address = ''): string {
